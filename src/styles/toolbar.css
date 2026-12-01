@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
-/* Viewer toolbars -------------------------------------------------------------*/
+/* Viewer log actions (toolbar.hbs), restyled in #4 ---------------------------*/
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
 
@@ -21,10 +21,6 @@
   #viewer .tools {
     row-gap: 10px;
   }
-
-  #viewerTools>div:first-child {
-    flex-basis: 100%;
-  }
 }
 
 @media screen and (max-width: 750px) {
@@ -41,21 +37,11 @@
   }
 }
 
-.input>label,
-.select>label,
-.sequence-container>label {
+.select>label {
   color: var(--style-color-accent);
   font-family: var(--font-family-label);
   font-size: var(--font-size-label-medium);
   text-align: center;
-}
-
-.input>input {
-  border: 0;
-  border-bottom: 1pt solid var(--style-color-neutral-100);
-  outline: none;
-  font-family: var(--font-family-input);
-  font-size: var(--font-size-input-medium);
 }
 
 .select>select {
@@ -79,129 +65,20 @@
   margin-right: 5px;
 }
 
-.toolbar button:hover,
-.tools button.search-button:hover {
+.toolbar button:hover {
   color: var(--style-color-on-primary);
   background-color: var(--style-color-action-hover);
   border-color: var(--style-color-action-hover);
 }
 
-.toolbar button:active,
-.tools button.search-button:active,
-.tools button#exit:active {
+.toolbar button:active {
   color: var(--style-color-on-primary);
   background-color: var(--style-color-action-hover);
   border-color: var(--style-color-action-hover);
 }
 
-.toolbar button:disabled,
-.tools button.search-button:disabled {
+.toolbar button:disabled {
   color: var(--style-color-neutral-100);
   background-color: transparent;
   border-color: transparent;
-}
-
-.uuidInput {
-  width: 37ch;
-}
-
-.tools #logType {
-  text-align: end;
-  margin-right: 1ch;
-  height: 24px;
-}
-
-.id-input {
-  display: flex;
-  align-items: flex-end;
-  font-family: var(--font-family-mono) !important;
-}
-
-/* Sequence container */
-
-.tools .sequence-container {
-  margin-right: 0.5em;
-  margin-left: 0.5em;
-  min-width: 105px;
-}
-
-.sequence-container label {
-  display: flex;
-  justify-content: center;
-  margin: 0px;
-}
-
-.sequence-container .sequence-select {
-  justify-content: flex-end;
-}
-
-.sequence-container #sequence {
-  display: none;
-  width: 6ch;
-  text-align: end;
-  margin-left: var(--spacing-2);
-  margin-right: var(--spacing-2);
-}
-
-.sequence-container #sequenceInput {
-  width: 6ch;
-  text-align: end;
-  margin-left: 1px;
-  margin-right: 3px;
-}
-
-.sequence-container .navigate-button {
-  padding: 0px !important;
-  margin: 0px !important;
-  max-height: 24px;
-}
-
-/* Adding some color to make the search button pop in toolbar */
-.tools button.search-button {
-  color: var(--style-color-on-primary);
-  background-color: var(--style-color-action);
-  border-color: var(--style-color-action);
-  margin-left: 0.5em;
-  margin-right: 0.5em;
-}
-
-.tools button.search-button:disabled {
-  color: var(--style-color-neutral-100);
-  background-color: var(--style-color-neutral-60);
-  border-color: transparent;
-}
-
-
-/* Viewer reader mode styles */
-/* ---------------------------------------------------------------------------- */
-
-.tools .read-mode {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.tools .read-mode-info {
-  display: flex;
-  padding-left: 15px;
-  padding-right: 15px;
-  color: var(--style-color-neutral-100);
-}
-
-.tools .read-mode span {
-  color: var(--style-color-neutral-100);
-}
-
-.tools button#exit {
-  color: var(--style-color-on-primary);
-  background-color: var(--style-color-action);
-  border-color: var(--style-color-action);
-  margin-left: 5px;
-  margin-right: 5px;
-}
-
-.tools button#exit:hover {
-  color: var(--style-color-on-primary);
-  background-color: var(--style-color-action-hover);
-  border-color: var(--style-color-action-hover);
 }

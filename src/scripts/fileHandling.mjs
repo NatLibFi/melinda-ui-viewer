@@ -286,12 +286,16 @@ window.confirmUpload = function (event) {
   }
 };
 
+// The search form (#viewerTools) and the log actions (#viewerActions)
+function getToolbarElements() {
+  return ['viewerTools', 'viewerActions'].flatMap(id => getAllDescendants(document.getElementById(id)));
+}
+
 window.exitReaderMode = function (event) {
   console.log('Exiting Viewer reader mode');
   eventHandled(event);
 
-  const toolbar = document.getElementById('viewerTools');
-  const allElements = getAllDescendants(toolbar);
+  const allElements = getToolbarElements();
 
   allElements.forEach(element => {
     enableElement(element);
@@ -315,8 +319,7 @@ function showReaderMode() {
   sequenceInputField.style.display = 'block';
   sequenceSelect.style.display = 'none';
 
-  const toolbar = document.getElementById('viewerTools');
-  const allElements = getAllDescendants(toolbar);
+  const allElements = getToolbarElements();
   allElements.forEach(element => {
     disableElement(element);
   });

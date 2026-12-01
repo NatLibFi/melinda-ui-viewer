@@ -13,6 +13,7 @@ import {makeAuthCookie, startTestApp} from './helpers/app.mjs';
 //   L4 neither: no Font Awesome and /fontawesome is not served
 //   L5 the commons menu script is loaded
 //   L6 the viewer page has the Header (user menu with logout) and the Site footer, not the old navbar and footer
+//   L7 the search band: a real form, a label for every field, named stepper buttons, the ids the scripts use
 
 async function getLogin(baseUrl) {
   const response = await fetch(`${baseUrl}/login`);
@@ -97,5 +98,34 @@ describe('viewer page header and footer', () => {
     assert.match(html, /mailto:melinda-posti@helsinki\.fi/);
     assert.match(html, /class="natlib-identifier inverse"/);
     assert.doesNotMatch(html, /id="navbar"|class="navbar|class="footer/);
+  });
+});
+
+describe('viewer page search band', () => {
+  let app;
+  before(async () => {
+    app = await startTestApp();
+  });
+  after(() => app.close());
+
+  test('L7: search form with labels, named stepper buttons and the script ids', async () => {
+    const response = await fetch(`${app.baseUrl}/`, {headers: {cookie: makeAuthCookie()}, redirect: 'manual'});
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.match(html, /<section class="layout-section layout-full-width search-band">/);
+    assert.match(html, /<h1 class="visually-hidden">Lokien katselu<\/h1>/);
+    assert.match(html, /<form class="search-form" onsubmit="return doSearchPress\(event\)">/);
+    for (const id of ['logType', 'id', 'sequenceInput']) {
+      assert.match(html, new RegExp(`<label for="${id}">`));
+    }
+    assert.match(html, /<select id="sequence" aria-label="Sekvenssi"/);
+    assert.match(html, /id="previousSequence" type="button" aria-label="Edellinen sekvenssi"/);
+    assert.match(html, /id="nextSequence" type="button" aria-label="Seuraava sekvenssi"/);
+    assert.match(html, /<button type="submit">/);
+    for (const id of ['clearLogs', 'viewCorrelationIdsButton', 'readMode', 'readModeInfo', 'exit', 'viewerTools', 'viewerActions']) {
+      assert.match(html, new RegExp(`id="${id}"`));
+    }
+    assert.doesNotMatch(html, /highlight-border/);
   });
 });

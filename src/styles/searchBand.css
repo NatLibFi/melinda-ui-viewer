@@ -1,0 +1,182 @@
+/* ---------------------------------------------------------------------------- */
+/* Search band (searchBand.hbs): the search form centred on a full-width band   */
+/* ---------------------------------------------------------------------------- */
+/* Commons components: layout section, form field containers, select, buttons,  */
+/* icon link and status banner. Local here: the row layout, the sequence        */
+/* stepper and the link button (commons has no stepper and no button styled as  */
+/* a link yet, see #11).                                                        */
+/* ---------------------------------------------------------------------------- */
+
+.search-band {
+  background-color: var(--style-color-primary-20);
+  padding-block: var(--spacing-32);   /* the side margin comes from .layout-container */
+}
+
+/* The idle progress bar strip above the band gets the band colour (#11) */
+#progressbar.progress-bar-inactive {
+  background-color: var(--style-color-primary-20);
+}
+
+#viewerTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+/* One centred row, bottom aligned, wraps on narrow windows */
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--spacing-16) var(--spacing-24);
+  margin: 0;
+
+  & .form-field-container {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  & .label-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-16);
+  }
+}
+
+.search-log-type {
+  flex: 0 0 10rem;
+}
+
+.search-id {
+  flex: 1 1 26rem;
+  max-width: 40rem;
+
+  & .input-wrapper,
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  & input {
+    font-family: var(--font-family-mono);
+  }
+}
+
+.search-form .search-sequence {
+  flex: 0 0 auto;
+  width: min-content;   /* the label above the stepper, not beside it */
+}
+
+/* Sequence stepper: < [select or input] > */
+.sequence-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+
+  & .input-wrapper {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 6rem;
+    margin: 0;
+  }
+
+  & select,
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding-inline: var(--spacing-12);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+  }
+
+  /* Before a search the select is empty: only the input shows */
+  & #sequence:empty {
+    display: none;
+  }
+
+  & button {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    flex: 0 0 40px;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+    border: 1px solid var(--style-color-primary);
+    border-radius: 4px;
+    background-color: var(--style-color-background);
+    color: var(--style-color-primary);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: var(--style-color-primary-20);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--style-color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      border-color: var(--style-color-neutral-60);
+      color: var(--style-color-neutral-60);
+      cursor: default;
+    }
+  }
+}
+
+.search-buttons {
+  display: flex;
+  gap: var(--spacing-12);
+
+  /* commons .icon-on-left spaces only .material-icons (#11) */
+  & button i {
+    margin-right: var(--spacing-8);
+  }
+}
+
+/* A button that looks like a commons icon link (.link .icon-link) */
+.link-button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  color: var(--style-color-link);
+  font-family: var(--font-family-link);
+  cursor: pointer;
+
+  &:hover .icon-link-text {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--style-color-link-focus);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  &:disabled {
+    background: none;
+    color: var(--style-color-neutral-100);
+    cursor: default;
+
+    & .icon-link-text {
+      text-decoration: none;
+    }
+  }
+}
+
+/* Up to 600 px wide the ID field takes the whole row */
+@media (max-width: 600px) {
+  .search-id {
+    flex-basis: 100%;
+  }
+}
