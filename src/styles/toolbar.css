@@ -1,84 +1,48 @@
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
-/* Viewer log actions (toolbar.hbs), restyled in #4 ---------------------------*/
+/* Viewer log actions (toolbar.hbs): commons toolbar, compact -------------------*/
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-.tools {
-  flex-wrap: wrap;
-  flex-shrink: 2;
+/* A line under the actions, as under the search band */
+.log-toolbar .toolbar-actions {
+  border-bottom: 1px solid var(--style-color-neutral-40);
 }
 
-.tools-wrapper {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
+/* Dropdown content: centred, one column, 16 px apart */
+.log-toolbar .dropdown-action {
+  gap: var(--spacing-16);
 }
 
-@media screen and (max-width: 1420px) {
-  #viewer .tools {
-    row-gap: 10px;
-  }
-}
-
-@media screen and (max-width: 750px) {
-  #viewer .tools {
-    flex-direction: column;
-    row-gap: 10px;
-  }
-
-  #viewer .tools .toolbar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: var(--spacing-20);
-  }
-}
-
-.select>label {
-  color: var(--style-color-accent);
-  font-family: var(--font-family-label);
-  font-size: var(--font-size-label-medium);
+.log-toolbar .dropdown-text {
+  max-width: 70ch;
+  margin: 0;
   text-align: center;
 }
 
-.select>select {
-  border: 0;
-  border-bottom: 1pt solid var(--style-color-neutral-100);
-  outline: none;
-  font-family: var(--font-family-content);
-  font-size: var(--font-size-content-medium);
+.log-toolbar ul.dropdown-text {
+  text-align: start;
 }
 
-.toolbar button:not(.dialog-cancel-button, .inverse) {
-  margin-left: 5px;
-  margin-right: 5px;
-  color: var(--style-color-primary);
-  background-color: transparent;
-  border-color: transparent;
+/* commons .icon-on-left spaces only .material-icons (#11) */
+.log-toolbar .dropdown-action > button i {
+  margin-right: var(--spacing-8);
 }
 
-.toolbar button.inverse {
-  margin-left: 5px;
-  margin-right: 5px;
+/* Avaa tiedosto: Selaa, the selected file name and Poista valinta on one row */
+.log-toolbar .file-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8) var(--spacing-16);
+
+  & .file-name.file-selected {
+    font-family: var(--font-family-mono);
+  }
 }
 
-.toolbar button:hover {
-  color: var(--style-color-on-primary);
-  background-color: var(--style-color-action-hover);
-  border-color: var(--style-color-action-hover);
-}
-
-.toolbar button:active {
-  color: var(--style-color-on-primary);
-  background-color: var(--style-color-action-hover);
-  border-color: var(--style-color-action-hover);
-}
-
-.toolbar button:disabled {
-  color: var(--style-color-neutral-100);
-  background-color: transparent;
-  border-color: transparent;
+/* A pinned dropdown is part of the page: space between it and the records */
+.log-toolbar .toolbar-dropdown.pin {
+  margin-bottom: var(--spacing-24);
 }

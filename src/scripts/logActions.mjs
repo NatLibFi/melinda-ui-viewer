@@ -8,9 +8,10 @@ import {protectLog, removeLog} from '/scripts/callRest.mjs';
 import {escapeHtml} from '/scripts/htmlUtils.mjs';
 
 /* Shared imports */
-import {disableElement} from '/shared/scripts/elements.js';
+import {disableElement, enableElement} from '/shared/scripts/elements.js';
 import {startProcess, stopProcess} from '/shared/scripts/progressbar.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
+import {refreshToolbar} from '/shared/scripts/toolbar.js';
 import {eventHandled} from '/shared/scripts/uiUtils.js';
 
 /* Local globals defined in Viewer app */
@@ -78,51 +79,87 @@ window.protect = function (event = undefined) {
     .finally(() => stopProcess());
 };
 
+// Protect toggles: the icon (lock-open / lock) and the text tell what clicking does
 export function setProtectButton(type) {
   const protectButton = document.querySelector(`#viewer #protect`);
+  const icon = protectButton.querySelector('.toolbar-action-icon i');
+  const text = protectButton.querySelector('.toolbar-action-text');
 
   if (type === 'protected') {
-    protectButton.innerHTML = 'lock';
-    protectButton.title = 'Poista turvaus tästä sekvenssistä';
-    protectButton.setAttribute('tooltip-text', 'Poista turvaus');
-    protectButton.classList.add('inverse');
+    icon.classList.replace('fa-lock-open', 'fa-lock');
+    text.textContent = 'Poista turvaus';
     return;
   }
 
   if (type === 'not protected') {
-    protectButton.innerHTML = 'lock_open';
-    protectButton.title = 'Turvaa tämä sekvenssi';
-    protectButton.setAttribute('tooltip-text', 'Turvaa');
-    protectButton.classList.remove('inverse');
+    icon.classList.replace('fa-lock', 'fa-lock-open');
+    text.textContent = 'Turvaa sekvenssi';
     return;
   }
 
   disableElement(protectButton);
 }
 
-window.openRemoveDialog = function (event = undefined) {
-  eventHandled(event);
-  const id = document.querySelector(`#viewer #id`).value || '';
-  const dialog = document.getElementById('dialogForRemove');
-  const dialogIdText = document.getElementById('idToBeRemoved');
+// The toolbar actions that need a loaded log, and the Poista loki dropdown.
+// log: the loaded log, or undefined when there is none. A log opened from a file
+// (reader mode) can only be looked at: no download and no remove.
+export function setLogActions(log = undefined) {
+  const readMode = document.getElementById('readMode').hidden === false;
+  const loaded = log !== undefined;
 
-  if (id === '') {
-    showSnackbar({status: 'alert', text: 'ID:tä ei poistettu, koska ID-kenttä on tyhjä. Hae ID vielä uudelleen ennen poistamista!'});
-    console.log('Nothing to remove...');
-    stopProcess();
+  setEnabled('exportAction', loaded && !readMode);
+  setEnabled('export', loaded && !readMode);
+  setEnabled('logInfoAction', loaded);
+  setEnabled('deleteAction', loaded && !readMode);
+  setRemoveState(loaded && !readMode ? log : undefined);
+
+  if (!loaded) {
+    refreshToolbar();
+  }
+
+  function setEnabled(id, enabled) {
+    const element = document.getElementById(id);
+    enabled ? enableElement(element) : disableElement(element);
+  }
+}
+
+// Only a protected log older than 7 days can be removed: the dropdown tells why not
+function setRemoveState(log) {
+  const removeButton = document.getElementById('delete');
+  const info = document.getElementById('deleteInfo');
+
+  disableElement(removeButton);
+  info.replaceChildren();
+
+  if (log === undefined) {
     return;
   }
 
-  dialogIdText.textContent = ` ${id} `;
-  dialog.showModal();
-};
+  const created = Date.parse(log.creationTime);
+  const removableFrom = created + 7 * 24 * 60 * 60 * 1000;
+  const formatDate = time => new Date(time).toLocaleDateString('fi-FI');
 
-window.cancelRemove = function (event = undefined) {
-  console.log('Nothing removed');
-  showSnackbar({status: 'info', text: 'Toiminto peruttu!'});
-};
+  if (log.protected !== true) {
+    info.textContent = 'Vain turvatun, yli 7 vrk vanhan lokin voi poistaa. Tätä sekvenssiä ei ole turvattu.';
+    return;
+  }
+
+  if (Number.isNaN(created) || removableFrom > Date.now()) {
+    info.textContent = Number.isNaN(created)
+      ? 'Vain yli 7 vrk vanhan lokin voi poistaa. Lokin luontiaika puuttuu.'
+      : `Vain yli 7 vrk vanhan lokin voi poistaa. Tämä loki on luotu ${formatDate(created)}, joten sen voi poistaa ${formatDate(removableFrom)} alkaen.`;
+    return;
+  }
+
+  const idSpan = document.createElement('span');
+  idSpan.classList.add('correlation-id-font');
+  idSpan.textContent = log.correlationId;
+  info.replaceChildren('Seuraava ID poistetaan pysyvästi: ', idSpan);
+  enableElement(removeButton);
+}
 
 window.confirmRemove = function (event = undefined) {
+  eventHandled(event);
   console.log('Removing...');
   startProcess();
 

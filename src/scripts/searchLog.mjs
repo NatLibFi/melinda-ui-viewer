@@ -5,7 +5,7 @@
 
 /* Local imports */
 import {idbClearList, idbClearLogs, idbGetLogs, idbSetLogs} from '/scripts/indexedDB.mjs';
-import {setProtectButton} from '/scripts/logActions.mjs';
+import {setLogActions, setProtectButton} from '/scripts/logActions.mjs';
 import {getMatchLog, getMergeLog} from '/scripts/callRest.mjs';
 import {escapeHtml} from '/scripts/htmlUtils.mjs';
 import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
@@ -64,30 +64,6 @@ window.selectNext = function (event) {
   setNewSelect(select.selectedIndex + 1);
 };
 
-window.showLogInfo = function (event) {
-  eventHandled(event);
-  const logInfoPanel = document.querySelector(`#viewer #recordsInfo`);
-  const hideLogInfoButton = document.getElementById('hideLogInfo');
-  const showLogInfoButton = document.getElementById('showLogInfo');
-
-  logInfoPanel.style.display = 'flex';
-  showLogInfoButton.style.display = 'none';
-  enableElement(hideLogInfoButton);
-  hideLogInfoButton.style.display = 'flex';
-};
-
-window.hideLogInfo = function (event) {
-  eventHandled(event);
-  const logInfoPanel = document.querySelector(`#viewer #recordsInfo`);
-  const hideLogInfoButton = document.getElementById('hideLogInfo');
-  const showLogInfoButton = document.getElementById('showLogInfo');
-
-  logInfoPanel.style.display = 'none';
-  enableElement(showLogInfoButton);
-  showLogInfoButton.style.display = 'flex';
-  hideLogInfoButton.style.display = 'none';
-};
-
 function setNewSelect(newIndex) {
   const select = document.querySelector(`#viewer #sequence`);
 
@@ -111,8 +87,7 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   const sequenceSelect = document.querySelector('#viewer #sequence');
   sequenceSelect.innerHTML = '';
   disableElement(sequenceSelect);
-  const downloadFileButton = document.getElementById('export');
-  disableElement(downloadFileButton);
+  setLogActions();
   const idInputField = document.querySelector(`#viewer #id`);
   console.log('Fetching...');
 
@@ -126,8 +101,6 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   updateInfoTextWithSearchedId();
 
   if (logType === 'MERGE_LOG') {
-    enableElement(downloadFileButton);
-
     getMergeLog(id)
       .then(logs => setDataToIndexedDB(logs, sequence, id))
       .catch(error => {
@@ -138,8 +111,6 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   }
 
   if (logType === 'MATCH_LOG') {
-    enableElement(downloadFileButton);
-
     getMatchLog(id)
       .then(logs => setDataToIndexedDB(logs, sequence, id))
       .catch(error => {
@@ -161,7 +132,6 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   function showLogError() {
     const clearButton = document.querySelector(`#viewer #clearLogs`);
     const protectButton = document.querySelector(`#viewer #protect`);
-    const removeButton = document.querySelector(`#viewer #delete`);
 
     const button = createClearViewButton();
 
@@ -171,7 +141,7 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
     highlightElement(idInputField);
     enableElement(clearButton);
     disableElement(protectButton);
-    disableElement(removeButton);
+    setLogActions();
 
     function createClearViewButton() {
       const button = document.createElement('button');
@@ -200,7 +170,6 @@ window.loadLog = (event) => {
   const nextButton = document.querySelector(`#viewer #nextSequence`);
   const clearButton = document.querySelector(`#viewer #clearLogs`);
   const protectButton = document.querySelector(`#viewer #protect`);
-  const removeButton = document.querySelector(`#viewer #delete`);
 
   const col2 = document.querySelector('#viewer #record2').parentElement;
   const col3 = document.querySelector('#viewer #record3').parentElement;
@@ -217,7 +186,6 @@ window.loadLog = (event) => {
     clearMatchCompare();
     clearMergeHighlight();
 
-    const downloadButton = document.getElementById('export');
     const infoCol1 = document.querySelector(`#viewer #recordsInfo #panelContent #infoCol1`);
     const infoCol2 = document.querySelector(`#viewer #recordsInfo #panelContent #infoCol2`);
 
@@ -237,8 +205,7 @@ window.loadLog = (event) => {
     disableElement(nextButton);
     disableElement(clearButton);
     disableElement(protectButton);
-    disableElement(removeButton);
-    disableElement(downloadButton);
+    setLogActions();
 
     setRecordTopInfo('record1', `Sisääntuleva tietue`);
     showRecord({}, 'record1', {}, 'viewer');
@@ -322,10 +289,8 @@ window.loadLog = (event) => {
   }
 
   function checkLogProtection(log) {
-    disableElement(removeButton);
-
     log.protected === true
-      ? (setProtectButton('protected'), toggleRemoveButtonByLogAge(log.creationTime), showSnackbar({style: 'info', text: 'Tämä sekvenssi on turvattu.'}))
+      ? (setProtectButton('protected'), showSnackbar({style: 'info', text: 'Tämä sekvenssi on turvattu.'}))
       : setProtectButton('not protected');
 
     enableElement(protectButton);
@@ -333,13 +298,9 @@ window.loadLog = (event) => {
     // A log opened from a file (reader mode) can not be protected or removed: the icons only show the state
     if (document.getElementById('readMode').hidden === false) {
       disableElement(protectButton);
-      disableElement(removeButton);
     }
 
-    function toggleRemoveButtonByLogAge(logCreationTime) {
-      const isOverWeekOld = Date.parse(logCreationTime) < Date.now() - 7 * oneDayInMs;
-      isOverWeekOld ? enableElement(removeButton) : disableElement(removeButton);
-    }
+    setLogActions(log);
   }
 
   function updateSequenceView() {

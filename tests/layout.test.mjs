@@ -130,3 +130,43 @@ describe('viewer page search band', () => {
     assert.doesNotMatch(html, /highlight-border/);
   });
 });
+
+describe('viewer page actions row', () => {
+  let app;
+  before(async () => {
+    app = await startTestApp();
+  });
+  after(() => app.close());
+
+  test('L8: log actions are a compact commons toolbar: instant actions and actions with a dropdown', async () => {
+    const response = await fetch(`${app.baseUrl}/`, {headers: {cookie: makeAuthCookie()}, redirect: 'manual'});
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.match(html, /<div id="viewerActions" class="toolbar toolbar-compact log-toolbar">/);
+    assert.match(html, /<div class="toolbar-actions" role="group" aria-label="Lokin toiminnot">/);
+    const actions = [
+      ['protect', 'fa-lock-open', 'Turvaa sekvenssi', false],
+      ['share', 'fa-share-nodes', 'Jaa linkki', false],
+      ['exportAction', 'fa-download', 'Lataa tiedosto', true],
+      ['importAction', 'fa-upload', 'Avaa tiedosto', true],
+      ['logInfoAction', 'fa-circle-info', 'Lokin lisätiedot', true],
+      ['commentsAction', 'fa-comments', 'Kommentit', false],
+      ['deleteAction', 'fa-trash-can', 'Poista loki', true]
+    ];
+    for (const [id, icon, text, hasDropdown] of actions) {
+      const button = html.match(new RegExp(`<button id="${id}" type="button" class="toolbar-action"[\\s\\S]*?</button>`));
+      assert.ok(button, `toolbar action ${id}`);
+      assert.match(button[0], new RegExp(`<i class="fa-regular ${icon}" aria-hidden="true"></i></span>\\s*<span class="toolbar-action-text">${text}</span>`));
+      assert.equal(/icon-expand/.test(button[0]), hasDropdown, `${id} chevron`);
+      const dropdownId = id.replace('Action', 'Dropdown');
+      assert.equal(new RegExp(`<div id="${dropdownId}" class="toolbar-dropdown"`).test(html), hasDropdown, `${id} dropdown`);
+    }
+    for (const id of ['export', 'fileUpload', 'confirmUploadButton', 'recordsInfo', 'infoCol1', 'infoCol2', 'deleteInfo', 'delete']) {
+      assert.match(html, new RegExp(`id="${id}"`));
+    }
+    assert.match(html, /<button id="commentsAction" type="button" class="toolbar-action" data-not-implemented disabled>/);
+    assert.match(html, /<h2 class="dropdown-header-text">Lokin lisätiedot<\/h2>/);
+    assert.doesNotMatch(html, /<dialog id="dialogFor(Upload|Remove)"/);
+  });
+});

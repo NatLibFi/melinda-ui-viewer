@@ -143,37 +143,6 @@
   }
 }
 
-/* A button that looks like a commons icon link (.link .icon-link) */
-.link-button {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-8);
-  color: var(--style-color-link);
-  font-family: var(--font-family-link);
-  cursor: pointer;
-
-  &:hover .icon-link-text {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--style-color-link-focus);
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
-
-  &:disabled {
-    background: none;
-    color: var(--style-color-neutral-100);
-    cursor: default;
-
-    & .icon-link-text {
-      text-decoration: none;
-    }
-  }
-}
-
 /* Up to 600 px wide the ID field takes the whole row */
 @media (max-width: 600px) {
   .search-id {

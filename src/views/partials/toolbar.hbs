@@ -1,26 +1,98 @@
-<!-- [Viewer toolbar (toolbar.hbs)] -->
+<!-- [Viewer log actions (toolbar.hbs)] -->
+<!-- Commons toolbar (compact) under the search band. Turvaa sekvenssi and Jaa linkki are instant actions, -->
+<!-- the others open a dropdown (the grey area) that can be pinned. The search form is in searchBand.hbs.  -->
 
-<!-- The log actions; the search form is in searchBand.hbs. Restyled in #4 (actions row). -->
-<div id="viewerActions" class="tools toolbar">
+<div id="viewerActions" class="toolbar toolbar-compact log-toolbar">
 
-  <!-- Tools for handling selected correlation id and/or sequence -->
-  <div class="tools-wrapper">
-    <div class="flex-row">
-      <button id="protect" class="material-icons tooltip icon-only" tooltip-text="Turvaa sekvenssi"
-        onclick="return protect(event)" disabled="true">lock_open</button>
-      <button id="delete" class="material-icons tooltip icon-only" tooltip-text="Poista loki." title="Vain yli 7 vrk vanhan lokin voi poistaa"
-        onclick="return openRemoveDialog(event)" disabled="true">delete</button>
-      <button id="share" class="material-icons tooltip icon-only" tooltip-text="Jaa linkki"
-        onclick="return copyLink(event)">share</button>
-      <button id="export" class="material-icons tooltip icon-only" tooltip-text="Lataa tiedosto" disabled="true"
-        onclick="return downloadFile(event)">file_download</button>
-      <button id="import" class="material-icons tooltip icon-only" tooltip-text="Avaa tiedosto"
-        onclick="return uploadFile(event)">file_upload</button>
-      <button id="showLogInfo" class="material-icons tooltip icon-only" tooltip-text="Näytä lokin lisätiedot"
-        onclick="return showLogInfo(event)">info_outline</button>
-      <button id="hideLogInfo" class="material-icons tooltip icon-only inverse" tooltip-text="Piilota lokin lisätiedot"
-        style="display:none" onclick="return hideLogInfo(event)">info</button>
-    </div>
+  <div class="toolbar-actions" role="group" aria-label="Lokin toiminnot">
+
+    <button id="protect" type="button" class="toolbar-action" onclick="return protect(event)" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-lock-open" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Turvaa sekvenssi</span>
+    </button>
+
+    <button id="share" type="button" class="toolbar-action" onclick="return copyLink(event)">
+      <span class="toolbar-action-icon"><i class="fa-regular fa-share-nodes" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Jaa linkki</span>
+    </button>
+
+    <button id="exportAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-download" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Lataa tiedosto</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <button id="importAction" type="button" class="toolbar-action">
+      <span class="toolbar-action-icon"><i class="fa-regular fa-upload" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Avaa tiedosto</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <button id="logInfoAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-circle-info" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Lokin lisätiedot</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <!-- Not implemented yet: stays disabled (data-not-implemented keeps reader mode from enabling it) -->
+    <button id="commentsAction" type="button" class="toolbar-action" data-not-implemented disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Kommentit</span>
+    </button>
+
+    <button id="deleteAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Poista loki</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+  </div>
+
+  <div class="toolbar-dropdowns">
+
+    {{#> localPartials/toolbarDropdown id="exportDropdown" header="Lataa tiedosto"}}
+      <p class="dropdown-text">Lataa näytettävä loki (ID, sekvenssi ja tietueet) JSON-tiedostona omalle laitteellesi.
+        Tiedoston voi avata myöhemmin lukunäkymään toiminnolla Avaa tiedosto.</p>
+      <button id="export" type="button" onclick="return downloadFile(event)" disabled>
+        <i class="fa-regular fa-download" aria-hidden="true"></i>Lataa tiedosto
+      </button>
+    {{/localPartials/toolbarDropdown}}
+
+    {{#> localPartials/toolbarDropdown id="importDropdown" header="Avaa tiedosto lukunäkymään"}}
+      <div class="file-input">
+        <input type="file" id="fileUpload" accept=".json, .txt" hidden>
+        <button id="fileSelect" type="button" class="alternate-blue" onclick="return openFileBrowse(event)">Selaa</button>
+        <span id="selectedFileName" class="file-name">Ei valittua tiedostoa</span>
+        <button id="clearFileSelect" type="button" class="link icon-link link-button" onclick="return clearSelectedFile(event)"
+          style="display: none">
+          <i class="fa-regular fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
+        </button>
+      </div>
+      <ul class="dropdown-text">
+        <li>Tiedoston pääte on oltava .json tai .txt, ja tietueiden on oltava json-muodossa.</li>
+        <li>Tietueet avautuvat lukunäkymään, jossa niiden käsittelyä on rajoitettu.</li>
+      </ul>
+      <button id="confirmUploadButton" type="button" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
+        <i class="fa-regular fa-upload" aria-hidden="true"></i>Avaa tiedosto
+      </button>
+    {{/localPartials/toolbarDropdown}}
+
+    {{#> localPartials/toolbarDropdown id="logInfoDropdown" header="Lokin lisätiedot"}}
+      <div id="recordsInfo" class="records-info">
+        <div id="panelContent" class="info-panel-content">
+          <div id="infoCol1" class="panel-content-col"></div>
+          <div id="infoCol2" class="panel-content-col"></div>
+        </div>
+      </div>
+    {{/localPartials/toolbarDropdown}}
+
+    {{#> localPartials/toolbarDropdown id="deleteDropdown" header="Poista loki"}}
+      <p id="deleteInfo" class="dropdown-text"></p>
+      <button id="delete" type="button" class="alternate-red" onclick="return confirmRemove(event)" disabled>
+        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>Poista loki pysyvästi
+      </button>
+    {{/localPartials/toolbarDropdown}}
+
   </div>
 
 </div>

@@ -10,6 +10,7 @@ import {setDataToIndexedDB} from '/scripts/searchLog.mjs';
 /* Shared imports */
 import {disableElement, enableElement, getAllDescendants, highlightElement} from '/shared/scripts/elements.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
+import {refreshToolbar} from '/shared/scripts/toolbar.js';
 import {eventHandled} from '/shared/scripts/uiUtils.js';
 
 /* Local globals defined in Viewer app */
@@ -62,6 +63,7 @@ window.downloadFile = function (event) {
       }
 
       doDownload(JSON.stringify(recordObject));
+      refreshToolbar();
       showSnackbar({style: 'success', text: 'Tiedosto ladattiin onnistuneesti laitteellesi!'});
     })
     .catch((error) => {
@@ -158,33 +160,6 @@ window.downloadFile = function (event) {
   }
 };
 
-window.uploadFile = function (event) {
-  const dialog = document.getElementById('dialogForUpload');
-  dialog.showModal();
-};
-
-window.showInstructions = function (event) {
-  eventHandled(event);
-  const instructions = document.getElementById('instructions');
-  const hideButton = document.getElementById('hideInstructionsButton');
-  const showButton = document.getElementById('showInstructionsButton');
-
-  instructions.style.display = 'block';
-  showButton.style.display = 'none';
-  hideButton.style.display = 'flex';
-};
-
-window.hideInstructions = function (event) {
-  eventHandled(event);
-  const instructions = document.getElementById('instructions');
-  const hideButton = document.getElementById('hideInstructionsButton');
-  const showButton = document.getElementById('showInstructionsButton');
-
-  instructions.style.display = 'none';
-  showButton.style.display = 'flex';
-  hideButton.style.display = 'none';
-};
-
 window.openFileBrowse = function (event) {
   eventHandled(event);
   const fileInput = document.getElementById('fileUpload');
@@ -198,12 +173,8 @@ window.clearSelectedFile = function (event) {
   return fileInput.dispatchEvent(new Event('change'));
 };
 
-window.cancelUpload = function (event) {
-  console.log('File upload cancelled');
-  showSnackbar({style: 'status', text: 'Tiedoston avaaminen peruttu'});
-};
-
 window.confirmUpload = function (event) {
+  eventHandled(event);
   const file = document.getElementById('fileUpload').files[0];
   const reader = new FileReader();
 
@@ -224,6 +195,8 @@ window.confirmUpload = function (event) {
         setDataToIndexedDB({0: log}, 0);
         showReaderMode(log);
       }
+
+      clearSelectedFile();
     };
 
     reader.onerror = function (error) {
@@ -285,9 +258,9 @@ window.confirmUpload = function (event) {
   }
 };
 
-// The search form (#viewerTools) and the log actions (#viewerActions)
+// The search form (#viewerTools) and the log actions (the toolbar actions of #viewerActions)
 function getToolbarElements() {
-  return ['viewerTools', 'viewerActions'].flatMap(id => getAllDescendants(document.getElementById(id)));
+  return [...getAllDescendants(document.getElementById('viewerTools')), ...document.querySelectorAll('#viewerActions .toolbar-action:not([data-not-implemented])')];
 }
 
 window.exitReaderMode = function (event) {
@@ -325,13 +298,9 @@ function showReaderMode(log) {
     disableElement(element);
   });
 
-  const uploadButton = document.getElementById('import');
+  // Avaa tiedosto opens another file; Lokin lisätiedot is enabled when the log is loaded
+  const uploadButton = document.getElementById('importAction');
   enableElement(uploadButton);
-
-  const showLogInfoButton = document.getElementById('showLogInfo');
-  const hideLogInfoButton = document.getElementById('hideLogInfo');
-  enableElement(showLogInfoButton);
-  enableElement(hideLogInfoButton);
 
   // Tyhjennä stays enabled and leaves reader mode too
   const clearButton = document.getElementById('clearLogs');

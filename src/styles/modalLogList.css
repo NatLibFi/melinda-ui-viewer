@@ -423,3 +423,20 @@
   pointer-events: none;
   opacity: 0.5;
 }
+
+/* ---Sorting select of the log list---*/
+
+.select>label {
+  color: var(--style-color-accent);
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-label-medium);
+  text-align: center;
+}
+
+.select>select {
+  border: 0;
+  border-bottom: 1pt solid var(--style-color-neutral-100);
+  outline: none;
+  font-family: var(--font-family-content);
+  font-size: var(--font-size-content-medium);
+}

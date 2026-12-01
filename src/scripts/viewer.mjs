@@ -11,6 +11,7 @@ import {unselectDateButtons} from '/scripts/searchModal.mjs';
 /* Shared imports */
 import {disableElement} from '/shared/scripts/elements.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
+import {addToolbarEventListeners} from '/shared/scripts/toolbar.js';
 import {eventHandled, ignore} from '/shared/scripts/uiUtils.js';
 
 /* Local globals defined in Viewer app */
@@ -26,6 +27,7 @@ window.initialize = function () {
   const select = document.querySelector(`#viewer #sequence`);
   select.innerHTML = '';
   disableElement(select);
+  addToolbarEventListeners();
   parseUrlParameters();
   doIndexedDbCheck();
   addSearchModalEventListeners();
@@ -86,7 +88,7 @@ window.initialize = function () {
     });
   }
 
-  // event listeners for some elements in the dialog for file upload
+  // event listeners for the file selection in the Avaa tiedosto dropdown
   function addFileDialogEventListeners() {
     const fileInput = document.getElementById('fileUpload');
     const fileNameDiv = document.getElementById('selectedFileName');
