@@ -25,6 +25,13 @@ export const melindaApiOptions = {
   melindaApiUsername: readEnvironmentVariable('MELINDA_API_USERNAME', {defaultValue: ''})
 };
 
+// Font Awesome (commons components use Font Awesome Pro icons, mostly Light).
+// FONT_AWESOME_KIT: Pro kit id, loads https://kit.fontawesome.com/<kit id>.js.
+// FONT_AWESOME_LOCATION: without a kit, a local Font Awesome Pro web folder (with css/all.css and webfonts/),
+// served at /fontawesome. The Pro files are licensed: never commit them to this public repository.
+export const fontAwesomeKit = readEnvironmentVariable('FONT_AWESOME_KIT', {defaultValue: ''});
+export const fontAwesomeLocation = readEnvironmentVariable('FONT_AWESOME_LOCATION', {defaultValue: ''});
+
 export const sharedPartialsLocation = readEnvironmentVariable('SHARED_PARTIALS_LOCATION', {defaultValue: '../node_modules/@natlibfi/melinda-ui-commons/src/views/partials'});
 export const sharedPublicLocation = readEnvironmentVariable('SHARED_PUBLIC_LOCATION', {defaultValue: '../node_modules/@natlibfi/melinda-ui-commons/src'});
 export const sharedViewsLocation = readEnvironmentVariable('SHARED_VIEWS_LOCATION', {defaultValue: '../node_modules/@natlibfi/melinda-ui-commons/src/views'});

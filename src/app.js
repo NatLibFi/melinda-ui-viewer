@@ -22,6 +22,7 @@ export async function startApp(configOptions) {
   const logger = createLogger();
 
   const {httpPort, enableProxy, melindaApiOptions, sharedPartialsLocation, sharedPublicLocation, sharedViewsLocation} = configOptions;
+  const {fontAwesomeKit = '', fontAwesomeLocation = ''} = configOptions;
 
   // Auth login options
   const {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey, localUsers, jwtOptions} = configOptions;
@@ -136,6 +137,20 @@ export async function startApp(configOptions) {
     app.use('/shared', express.static(path.join(__dirname, sharedPublicLocation)));
     app.use('/scripts', express.static(path.join(__dirname, 'scripts')));
     app.use('/styles', express.static(path.join(__dirname, 'styles')));
+
+    //---------------------------------------------------//
+    // Font Awesome for the default layout: the Pro kit when FONT_AWESOME_KIT is set,
+    // otherwise the local copy in FONT_AWESOME_LOCATION served at /fontawesome
+    app.locals.fontAwesomeKit = fontAwesomeKit;
+    app.locals.fontAwesomeLocal = !fontAwesomeKit && Boolean(fontAwesomeLocation);
+
+    if (app.locals.fontAwesomeLocal) {
+      app.use('/fontawesome', express.static(path.resolve(fontAwesomeLocation)));
+    }
+
+    if (!fontAwesomeKit && !fontAwesomeLocation) {
+      logger.warn('Neither FONT_AWESOME_KIT nor FONT_AWESOME_LOCATION is set: Font Awesome icons are not shown');
+    }
 
 
     //---------------------------------------------------//
