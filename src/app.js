@@ -6,11 +6,12 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import cors from 'cors';
 
-import {AlephStrategy} from '@natlibfi/passport-melinda-aleph';
+import {generatePassportMiddlewares} from '@natlibfi/passport-melinda-aleph';
 import {MelindaJwtStrategy, verify, cookieExtractor} from '@natlibfi/passport-melinda-jwt';
 
 import {createExpressLogger, createLogger} from '@natlibfi/melinda-commons';
 import {createStatusRouter, createMainViewRouter, createLogServiceRouter, createAuthRouter} from './routes/index.js';
+import {createCredentialsAuth} from './middlewares.js';
 
 
 //////////////////////////////////////////////////////////////////
@@ -23,7 +24,7 @@ export async function startApp(configOptions) {
   const {httpPort, enableProxy, melindaApiOptions, sharedPartialsLocation, sharedPublicLocation, sharedViewsLocation} = configOptions;
 
   // Auth login options
-  const {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey, jwtOptions} = configOptions;
+  const {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey, localUsers, jwtOptions} = configOptions;
 
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
@@ -56,12 +57,14 @@ export async function startApp(configOptions) {
 
 
     //---------------------------------------------------//
-    // Setup Alpeh authentication with passport
+    // Setup Aleph authentication with passport
+    // Aleph when all Aleph options are set, otherwise local users
+    // (development and test only, LOCAL_USERS)
     logger.debug('Setting up auth');
 
-    passport.use(new AlephStrategy({
-      xServiceURL, userLibrary,
-      ownAuthzURL, ownAuthzApiKey
+    const credentialsAuth = createCredentialsAuth(generatePassportMiddlewares({
+      alephOptions: {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey},
+      localUsers: localUsers || undefined
     }));
 
     passport.use(new MelindaJwtStrategy({
@@ -146,7 +149,7 @@ export async function startApp(configOptions) {
       res.redirect('/auth/logout');
     });
     app.use('/rest', createLogServiceRouter(melindaApiOptions, passport));
-    app.use('/auth', createAuthRouter(passport, jwtOptions));
+    app.use('/auth', createAuthRouter(passport, jwtOptions, credentialsAuth));
 
     //---------------------------------------------------//
     // Setup handling for all other routes

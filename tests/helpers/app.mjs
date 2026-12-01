@@ -38,10 +38,13 @@ export function makeAuthCookie(user = {id: 'test-user-id', displayName: 'Test Us
  * Melinda API pointed at the in-test stub server. Shared view locations are
  * left at the same defaults as src/config.js (resolved relative to src/).
  *
+ * configOverrides replaces top-level config options (e.g. the Aleph options
+ * and localUsers to test the local users login).
+ *
  * Returns {baseUrl, stub, jwtOptions, close} where close() shuts down both
  * the app server and the stub server.
  */
-export async function startTestApp() {
+export async function startTestApp(configOverrides = {}) {
   const stub = startMelindaStub();
   await stub.start();
 
@@ -69,7 +72,7 @@ export async function startTestApp() {
     sharedViewsLocation: '../node_modules/@natlibfi/melinda-ui-commons/src/views'
   };
 
-  const server = await startApp(configOptions);
+  const server = await startApp({...configOptions, ...configOverrides});
   const port = server.address().port;
 
   return {

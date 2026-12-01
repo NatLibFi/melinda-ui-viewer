@@ -3,11 +3,15 @@ import {parseBoolean, readEnvironmentVariable} from '@natlibfi/melinda-commons';
 export const httpPort = readEnvironmentVariable('HTTP_PORT', {defaultValue: 8080, format: v => Number(v)});
 export const enableProxy = readEnvironmentVariable('ENABLE_PROXY', {defaultValue: false, format: parseBoolean});
 
-// Aleph login
-export const xServiceURL = readEnvironmentVariable('ALEPH_X_SVC_URL');
-export const userLibrary = readEnvironmentVariable('ALEPH_USER_LIBRARY');
-export const ownAuthzURL = readEnvironmentVariable('OWN_AUTHZ_URL');
-export const ownAuthzApiKey = readEnvironmentVariable('OWN_AUTHZ_API_KEY');
+// Aleph login. When any of these is empty, LOCAL_USERS is used instead
+// (allowed only with NODE_ENV development or test, see passport-melinda-aleph)
+export const xServiceURL = readEnvironmentVariable('ALEPH_X_SVC_URL', {defaultValue: ''});
+export const userLibrary = readEnvironmentVariable('ALEPH_USER_LIBRARY', {defaultValue: ''});
+export const ownAuthzURL = readEnvironmentVariable('OWN_AUTHZ_URL', {defaultValue: ''});
+export const ownAuthzApiKey = readEnvironmentVariable('OWN_AUTHZ_API_KEY', {defaultValue: ''});
+// Local users for development and tests: a file:// path to a JSON file or a
+// JSON array string of {id, password, displayName?, authorization?, emails?}
+export const localUsers = readEnvironmentVariable('LOCAL_USERS', {defaultValue: ''});
 export const jwtOptions = {
   secretOrPrivateKey: readEnvironmentVariable('JWT_SECRET'),
   issuer: readEnvironmentVariable('JWT_ISSUER', {defaultValue: 'melinda-test.kansalliskirjasto.fi'}),

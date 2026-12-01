@@ -5,7 +5,13 @@ import {Router} from 'express';
 import {sanitizeString} from '../../services/authService.js';
 import {handleError} from '../routerUtils/routerUtils.js';
 
-export function createAuthRouter(passport, jwtOptions) {
+/**
+ * @param {Passport} passport - passport with the 'jwt' strategy registered
+ * @param {object} jwtOptions - options for generateJwtToken
+ * @param {Function|Function[]} credentialsAuth - middleware that checks the Basic
+ *   credentials and sets req.user to the user object (see createCredentialsAuth)
+ */
+export function createAuthRouter(passport, jwtOptions, credentialsAuth) {
   const logger = createLogger();
   //expected cookie name for jwt token is from passport-melinda-jwt-js cookieExtractor function,
   //set to be used in app.js MelindaJwtStrategy jwtFromRequest
@@ -15,7 +21,7 @@ export function createAuthRouter(passport, jwtOptions) {
 
   return new Router()
     .post('/getBaseToken', getBaseToken)
-    .get('/verifyBasic', passport.authenticate('melinda', {session: false}), verifyBasic)
+    .get('/verifyBasic', credentialsAuth, verifyBasic)
     .get('/verifyJwt', passport.authenticate('jwt', {session: false}), verifyJwt)
     .get('/logout', passport.authenticate('jwt', {session: false}), logout)
     .use(handleError);

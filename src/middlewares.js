@@ -104,3 +104,27 @@ export function createAuthHandler(passport) {
     };
   }
 }
+
+/**
+* Create the middleware that checks login credentials (Basic auth header)
+*
+* Aleph: the 'melinda' strategy sets req.user to the user object.
+* Local users: the 'basic' strategy sets req.user to a session token only,
+* so the token is then exchanged for the user object with the 'bearer' strategy.
+*
+* @param {object} passportMiddlewares - result of generatePassportMiddlewares (passport-melinda-aleph)
+* @returns {Function[]} - middlewares that leave the user object in req.user
+*/
+export function createCredentialsAuth(passportMiddlewares) {
+  if (passportMiddlewares.kind === 'local') {
+    return [passportMiddlewares.credentials, useTokenAsBearer, passportMiddlewares.token];
+  }
+
+  return [passportMiddlewares.credentials];
+
+  function useTokenAsBearer(req, res, next) {
+    req.headers.authorization = `Bearer ${req.user}`;
+    delete req.user;
+    next();
+  }
+}
