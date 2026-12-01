@@ -74,6 +74,6 @@ function showLegend(count) {
   legend.className = 'merge-highlight-legend';
   legend.innerHTML = count === 0
     ? 'Yhdistettyyn tietueeseen ei tullut kenttiä sisääntulevasta tietueesta'
-    : `<span class="merge-highlight-swatch" aria-hidden="true"></span><span><b>${count}</b> ${count === 1 ? 'kenttä' : 'kenttää'} tullut sisääntulevasta tietueesta yhdistettyyn (ei Melinda-tietueessa)</span>`;
+    : `<span class="merge-highlight-swatch" aria-hidden="true"></span><span><b>${count}</b> ${count === 1 ? 'kenttä' : 'kenttää'} sisääntulevasta tietueesta yhdistettyyn</span>`;
   panel.before(legend);
 }

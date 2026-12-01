@@ -146,7 +146,8 @@
 
 /* Filters of the bar. A hidden row leaves an empty grid row of no height */
 #viewer .record-merge-panel.match-compare-only-differences .marc-record :is(.match-compare-same, .match-compare-noise),
-#viewer .record-merge-panel.match-compare-hide-noise .marc-record .match-compare-noise {
+#viewer .record-merge-panel.match-compare-hide-identifier .marc-record .match-compare-noise-identifier,
+#viewer .record-merge-panel.match-compare-hide-internal .marc-record .match-compare-noise-internal {
   display: none;
 }
 

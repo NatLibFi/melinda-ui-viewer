@@ -68,17 +68,20 @@ function showBar(summary) {
   const bar = document.querySelector('#viewer #matchCompareBar');
   const panel = document.querySelector(PANEL);
 
-  Object.entries(summary).forEach(([key, count]) => {
-    bar.querySelector(`[data-count="${key}"]`).textContent = count;
+  // The bar shows the changed, incoming and melinda counts (not the same rows)
+  bar.querySelectorAll('[data-count]').forEach(element => {
+    element.textContent = summary[element.dataset.count];
   });
 
   if (!bar.dataset.initialized) {
     bar.dataset.initialized = 'true';
     const onlyDifferences = bar.querySelector('#matchCompareOnlyDifferences');
-    const showNoise = bar.querySelector('#matchCompareShowNoise');
+    const showIdentifiers = bar.querySelector('#matchCompareShowIdentifiers');
+    const showInternal = bar.querySelector('#matchCompareShowInternal');
 
     onlyDifferences.addEventListener('change', () => panel.classList.toggle('match-compare-only-differences', onlyDifferences.checked));
-    showNoise.addEventListener('change', () => panel.classList.toggle('match-compare-hide-noise', !showNoise.checked));
+    showIdentifiers.addEventListener('change', () => panel.classList.toggle('match-compare-hide-identifier', !showIdentifiers.checked));
+    showInternal.addEventListener('change', () => panel.classList.toggle('match-compare-hide-internal', !showInternal.checked));
   }
 
   bar.hidden = false;
@@ -91,7 +94,7 @@ function createRow(row, side) {
   div.classList.add('row', `match-compare-${row.status}`);
 
   if (row.noise) {
-    div.classList.add('match-compare-noise');
+    div.classList.add('match-compare-noise', `match-compare-noise-${row.noise}`);
   }
 
   if (!field) {
