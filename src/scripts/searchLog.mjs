@@ -9,6 +9,7 @@ import {setProtectButton} from '/scripts/logActions.mjs';
 import {getMatchLog, getMergeLog} from '/scripts/callRest.mjs';
 import {escapeHtml} from '/scripts/htmlUtils.mjs';
 import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
+import {clearMergeHighlight, showMergeHighlight} from '/scripts/mergeHighlight.mjs';
 import {oneDayInMs} from '/scripts/searchModal.mjs';
 
 /* Shared imports */
@@ -214,6 +215,7 @@ window.loadLog = (event) => {
   if (logType === 'EMPTY_LOG') {
     console.log('Clearing record view');
     clearMatchCompare();
+    clearMergeHighlight();
 
     const downloadButton = document.getElementById('export');
     const infoCol1 = document.querySelector(`#viewer #recordsInfo #panelContent #infoCol1`);
@@ -277,6 +279,7 @@ window.loadLog = (event) => {
       showRecord(data.databaseRecord, 'record2', {}, 'viewer');
       setRecordTopInfo('record3', 'Yhdistetty tietue');
       showRecord(data.mergedRecord, 'record3', {}, 'viewer');
+      showMergeHighlight(data);
     });
 
     return;
@@ -434,6 +437,7 @@ window.loadMatch = (event) => {
   idbGetLogs(sequenceSelect).then(data => {
     matchSelectWrap.style.visibility = data.matchResult.length > 1 ? 'visible' : 'hidden';
     setRecordTopInfo('record1', 'Sisääntuleva tietue', false);
+    clearMergeHighlight();
     if (data.matchResult.length === 0) {
       clearMatchCompare();
       showRecord(data.incomingRecord, 'record1', {}, 'viewer');

@@ -156,3 +156,31 @@
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------- */
+/* Merge log view (scripts/mergeHighlight.mjs): fields that came from the       */
+/* incoming record into the merged record, not in the Melinda record. Same      */
+/* green family as "only in the incoming record" in the match compare mode,     */
+/* one step stronger: a row background and a bar on the left, like a diff.      */
+
+#viewer .merge-highlight-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  margin: var(--spacing-8) 0;
+  font-family: var(--font-family-content);
+  font-size: var(--font-size-content-small);
+}
+
+#viewer .merge-highlight-swatch {
+  width: 1em;
+  height: 1em;
+  border-left: 4px solid var(--style-color-success-80);
+  background-color: var(--style-color-success-40);
+}
+
+#viewer .record-merge-panel .marc-record .row.merge-from-incoming {
+  background-color: var(--style-color-success-40);
+  box-shadow: inset 4px 0 0 var(--style-color-success-80);
+}
