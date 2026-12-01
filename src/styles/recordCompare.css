@@ -67,8 +67,9 @@
     justify-content: center;
     align-items: stretch;
 
-    /* !important: searchLog.mjs shows the column with an inline display: block */
-    .col {
+    /* !important: searchLog.mjs shows the column with an inline display: block.
+       Columns it hides (inline display: none) stay hidden. */
+    .col:not([style*="display: none"]) {
       display: grid !important;
       grid-template-rows: subgrid;
       width: auto;
