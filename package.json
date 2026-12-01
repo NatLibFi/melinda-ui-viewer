@@ -30,7 +30,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint --fix",
     "test:base": "node --test --test-force-exit --experimental-test-coverage --test-reporter=spec --test-coverage-include=src/** './tests/*.test.mjs' './tests/**/*.test.mjs'",
-    "test": "npm run lint && npm run test:base"
+    "test": "npm run lint && npm run test:base",
+    "dev:stub": "node dev/run.mjs"
   },
   "dependencies": {
     "@natlibfi/melinda-commons": "^16.0.0",
