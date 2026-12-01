@@ -222,8 +222,7 @@ window.confirmUpload = function (event) {
         console.log('Log parsed from file: ', log);
         selectLogType(log.logItemType);
         setDataToIndexedDB({0: log}, 0);
-        showReaderMode();
-        showSnackbar({style: 'info', text: 'Jos tietueissa on puutteita, tarkista aina myös lataamasi tiedoston laatu.'});
+        showReaderMode(log);
       }
     };
 
@@ -301,23 +300,25 @@ window.exitReaderMode = function (event) {
     enableElement(element);
   });
 
-  const readMode = document.getElementById('readMode');
-  readMode.style.display = 'none';
+  const clearButton = document.getElementById('clearLogs');
+  clearButton.onclick = event => clearLogView(event);
 
-  const exitButton = document.getElementById('exit');
-  disableElement(exitButton);
-  exitButton.style.display = 'none';
+  document.getElementById('readMode').hidden = true;
 
   clearLogView();
 };
 
-function showReaderMode() {
+function showReaderMode(log) {
   console.log('Viewer is now in reader mode: records are read only');
 
   const sequenceInputField = document.getElementById('sequenceInput');
   const sequenceSelect = document.getElementById('sequence');
   sequenceInputField.style.display = 'block';
   sequenceSelect.style.display = 'none';
+
+  // The ID and sequence of the loaded log, read only like the rest of the form
+  document.getElementById('id').value = log.correlationId || '';
+  sequenceInputField.value = log.blobSequence || '';
 
   const allElements = getToolbarElements();
   allElements.forEach(element => {
@@ -332,12 +333,13 @@ function showReaderMode() {
   enableElement(showLogInfoButton);
   enableElement(hideLogInfoButton);
 
-  const exitButton = document.getElementById('exit');
-  exitButton.style.display = 'flex';
-  enableElement(exitButton);
+  // Tyhjennä stays enabled and leaves reader mode too
+  const clearButton = document.getElementById('clearLogs');
+  enableElement(clearButton);
+  clearButton.onclick = event => exitReaderMode(event);
 
-  const readMode = document.getElementById('readMode');
-  readMode.style.display = 'flex';
+  // The status banner at the bottom of the header tells the viewer is in reader mode
+  document.getElementById('readMode').hidden = false;
 }
 
 export function checkFile(file) {

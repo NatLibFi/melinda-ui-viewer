@@ -7,15 +7,6 @@
 
     <div id="viewerTools">
 
-      <!-- Shown when the viewer is in reader mode (a log opened from a file) -->
-      <div id="readMode" class="status-banner status-info" style="display: none">
-        <div class="status-banner-layout">
-          <i class="fa-light fa-eye-slash status-icon" aria-hidden="true"></i>
-          <p id="readModeInfo" class="status-text">Viewer on lukunäkymässä</p>
-          <button id="exit" type="button" style="display: none" onclick="return exitReaderMode(event)">Sulje näkymä</button>
-        </div>
-      </div>
-
       <form class="search-form" onsubmit="return doSearchPress(event)">
 
         <div class="form-field-container select search-log-type">

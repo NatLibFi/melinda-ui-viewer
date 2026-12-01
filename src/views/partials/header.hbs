@@ -80,4 +80,18 @@
       {{/if}}
     </ul>
   </nav>
+  <!-- Reader mode (a log opened from a file): commons status banner in the header alert slot, above the progress bar -->
+  <div class="header-alert">
+    <div id="readMode" class="status-banner status-info" hidden>
+      <div class="status-banner-layout">
+        <i class="fa-light fa-eye-slash status-icon" aria-hidden="true"></i>
+        <p id="readModeInfo" class="status-text">
+          Viewer on lukunäkymässä. Jos tietueissa on puutteita, tarkista aina myös lataamasi tiedoston laatu.
+        </p>
+        <div class="status-actions">
+          <button id="exit" type="button" class="small" onclick="return exitReaderMode(event)">Sulje näkymä</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </header>

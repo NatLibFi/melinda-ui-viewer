@@ -40,6 +40,11 @@
   --header-padding-inline: var(--layout-page-margin);
 }
 
+/* The alert banner in the header lines up with the header content (#11) */
+.site-header .header-alert .status-banner {
+  padding-inline: var(--header-padding-inline);
+}
+
 .site-footer.footer-full-width {
   --footer-padding-inline: var(--layout-page-margin);
 }

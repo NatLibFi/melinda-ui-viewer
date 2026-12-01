@@ -330,6 +330,12 @@ window.loadLog = (event) => {
 
     enableElement(protectButton);
 
+    // A log opened from a file (reader mode) can not be protected or removed: the icons only show the state
+    if (document.getElementById('readMode').hidden === false) {
+      disableElement(protectButton);
+      disableElement(removeButton);
+    }
+
     function toggleRemoveButtonByLogAge(logCreationTime) {
       const isOverWeekOld = Date.parse(logCreationTime) < Date.now() - 7 * oneDayInMs;
       isOverWeekOld ? enableElement(removeButton) : disableElement(removeButton);

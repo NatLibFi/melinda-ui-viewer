@@ -126,6 +126,7 @@ describe('viewer page search band', () => {
     for (const id of ['clearLogs', 'viewCorrelationIdsButton', 'readMode', 'readModeInfo', 'exit', 'viewerTools', 'viewerActions']) {
       assert.match(html, new RegExp(`id="${id}"`));
     }
+    assert.match(html, /<div class="header-alert">\s*<div id="readMode" class="status-banner status-info" hidden>/);
     assert.doesNotMatch(html, /highlight-border/);
   });
 });
