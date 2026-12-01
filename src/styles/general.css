@@ -9,7 +9,7 @@
 /* ---App background color---*/
 
 #viewer {
-  background-color: var(--color-primary-white);
+  background-color: var(--style-color-background);
 }
 
 /* ---------------------------------------------------------------------------- */

@@ -37,14 +37,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    row-gap: 20px;
+    row-gap: var(--spacing-20);
   }
 }
 
 .input>label,
 .select>label,
 .sequence-container>label {
-  color: var(--color-melinda-green-custom);
+  color: var(--style-color-accent);
   font-family: var(--font-family-label);
   font-size: var(--font-size-label-medium);
   text-align: center;
@@ -52,7 +52,7 @@
 
 .input>input {
   border: 0;
-  border-bottom: 1pt solid grey;
+  border-bottom: 1pt solid var(--style-color-neutral-100);
   outline: none;
   font-family: var(--font-family-input);
   font-size: var(--font-size-input-medium);
@@ -60,7 +60,7 @@
 
 .select>select {
   border: 0;
-  border-bottom: 1pt solid grey;
+  border-bottom: 1pt solid var(--style-color-neutral-100);
   outline: none;
   font-family: var(--font-family-content);
   font-size: var(--font-size-content-medium);
@@ -69,7 +69,7 @@
 .toolbar button:not(.dialog-cancel-button, .inverse) {
   margin-left: 5px;
   margin-right: 5px;
-  color: var(--color-blue-100);
+  color: var(--style-color-primary);
   background-color: transparent;
   border-color: transparent;
 }
@@ -81,22 +81,22 @@
 
 .toolbar button:hover,
 .tools button.search-button:hover {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-action-hover);
+  border-color: var(--style-color-action-hover);
 }
 
 .toolbar button:active,
 .tools button.search-button:active,
 .tools button#exit:active {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-action-hover);
+  border-color: var(--style-color-action-hover);
 }
 
 .toolbar button:disabled,
 .tools button.search-button:disabled {
-  color: var(--color-grey-100);
+  color: var(--style-color-neutral-100);
   background-color: transparent;
   border-color: transparent;
 }
@@ -139,8 +139,8 @@
   display: none;
   width: 6ch;
   text-align: end;
-  margin-left: 2px;
-  margin-right: 2px;
+  margin-left: var(--spacing-2);
+  margin-right: var(--spacing-2);
 }
 
 .sequence-container #sequenceInput {
@@ -158,16 +158,16 @@
 
 /* Adding some color to make the search button pop in toolbar */
 .tools button.search-button {
-  color: var(--color-primary-white);
-  background-color: var(--color-melinda-lightblue-custom);
-  border-color: var(--color-melinda-lightblue-custom);
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-action);
+  border-color: var(--style-color-action);
   margin-left: 0.5em;
   margin-right: 0.5em;
 }
 
 .tools button.search-button:disabled {
-  color: var(--color-grey-100);
-  background-color: var(--color-grey-60);
+  color: var(--style-color-neutral-100);
+  background-color: var(--style-color-neutral-60);
   border-color: transparent;
 }
 
@@ -185,23 +185,23 @@
   display: flex;
   padding-left: 15px;
   padding-right: 15px;
-  color: grey;
+  color: var(--style-color-neutral-100);
 }
 
 .tools .read-mode span {
-  color: grey;
+  color: var(--style-color-neutral-100);
 }
 
 .tools button#exit {
-  color: var(--color-primary-white);
-  background-color: var(--color-melinda-lightblue-custom);
-  border-color: var(--color-melinda-lightblue-custom);
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-action);
+  border-color: var(--style-color-action);
   margin-left: 5px;
   margin-right: 5px;
 }
 
 .tools button#exit:hover {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-action-hover);
+  border-color: var(--style-color-action-hover);
 }

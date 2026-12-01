@@ -20,8 +20,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 24px;
-  margin: 8px 0;
+  gap: var(--spacing-8) var(--spacing-24);
+  margin: var(--spacing-8) 0;
   font-family: var(--font-family-content);
   font-size: 14px;
 
@@ -32,30 +32,30 @@
   .match-compare-count {
     display: inline-block;
     min-width: 22px;
-    margin-right: 4px;
-    padding: 0 6px;
+    margin-right: var(--spacing-4);
+    padding: 0 var(--spacing-6);
     border-radius: 10px;
-    background-color: var(--color-grey-20);
+    background-color: var(--style-color-neutral-20);
     font-weight: bold;
     text-align: center;
   }
 
   .match-compare-count-changed {
-    background-color: var(--color-yellow-40);
+    background-color: var(--style-color-warning-40);
   }
 
   .match-compare-count-incoming {
-    background-color: var(--color-green-40);
+    background-color: var(--style-color-success-40);
   }
 
   .match-compare-count-melinda {
-    background-color: var(--color-blue-40);
+    background-color: var(--style-color-primary-40);
   }
 
   label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--spacing-6);
     cursor: pointer;
   }
 }
@@ -101,20 +101,20 @@
 
 #viewer .record-merge-panel.match-compare .marc-record {
   .match-compare-changed {
-    background-color: var(--color-yellow-20);
+    background-color: var(--style-color-warning-20);
   }
 
   .match-compare-incoming:not(.match-compare-gap) {
-    background-color: var(--color-green-20);
+    background-color: var(--style-color-success-20);
   }
 
   .match-compare-melinda:not(.match-compare-gap) {
-    background-color: var(--color-blue-20);
+    background-color: var(--style-color-primary-20);
   }
 
   .match-compare-gap {
     min-height: 0;
-    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--color-grey-20) 6px 8px);
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--style-color-neutral-20) 6px 8px);
   }
 
   .match-compare-noise {
@@ -124,22 +124,22 @@
 
   .match-compare-mark-incoming {
     border-radius: 2px;
-    background-color: var(--color-green-60);
+    background-color: var(--style-color-success-60);
   }
 
   .match-compare-mark-melinda {
     border-radius: 2px;
-    background-color: var(--color-blue-60);
+    background-color: var(--style-color-primary-60);
   }
 
   .match-compare-changed-incoming {
     border-radius: 2px;
-    background-color: var(--color-green-20);
+    background-color: var(--style-color-success-20);
   }
 
   .match-compare-changed-melinda {
     border-radius: 2px;
-    background-color: var(--color-blue-20);
+    background-color: var(--style-color-primary-20);
   }
 }
 

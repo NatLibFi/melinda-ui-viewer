@@ -14,9 +14,9 @@
 /* Modal starts vertically almost from top */
 /* width is guided to be more wide */
 #correlationIdListModal>.modal-content {
-  margin-top: 20px;
+  margin-top: var(--spacing-20);
   font-size: var(--font-size-content-small);
-  padding-top: 8px;
+  padding-top: var(--spacing-8);
   resize: horizontal;
   overflow: auto;
   max-width: 90%;
@@ -40,7 +40,7 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  padding-top: 8px;
+  padding-top: var(--spacing-8);
 }
 
 .modal-title {
@@ -51,7 +51,7 @@
 
 .modal-info-text {
   display: flex;
-  color: var(--color-primary-black);
+  color: var(--style-color-black);
   min-height: 14px;
   padding-top: 0.5em;
 }
@@ -60,19 +60,19 @@
 .modal-info-text span {
   font-family: var(--font-family-content);
   padding-left: 0.5em;
-  color: grey;
+  color: var(--style-color-neutral-100);
 }
 
 /* Span part in info text is black and underlined when link is active */
 .modal-info-text.link-active span {
-  color: var(--color-primary-black);
+  color: var(--style-color-black);
   text-decoration: underline;
 }
 
 /* Span part in info text shows style on hover */
 .modal-info-text.link-active span:hover {
   cursor: pointer;
-  color: var(--color-functional-blue);
+  color: var(--style-color-link);
 }
 
 /* Modal top div has place for buttons */
@@ -237,30 +237,30 @@
   display: flex;
   overflow: hidden;
   flex-wrap: wrap;
-  border-bottom: solid 1px var(--color-grey-60);
+  border-bottom: solid 1px var(--style-color-neutral-60);
 }
 
 /* The first list item has also border on top */
 .list-item:first-child {
-  border-top: solid 1px var(--color-grey-60);
+  border-top: solid 1px var(--style-color-neutral-60);
 }
 
 /* A list item has style effect on mouse hovering */
 .list-item:hover {
-  background-color: var(--color-green-40) !important;
+  background-color: var(--style-color-success-40) !important;
   cursor: pointer;
 }
 
 /* A list item has style effect on clicking */
 .list-item:active {
-  color: white;
-  background-color: var(--color-green-100) !important;
+  color: var(--style-color-on-primary);
+  background-color: var(--style-color-success) !important;
 }
 
 /* Highlighting the last searched list item */
 .list-item.last-searched {
-  background-color: var(--color-green-80);
-  border-bottom: 5px solid grey;
+  background-color: var(--style-color-success-80);
+  border-bottom: 5px solid var(--style-color-neutral-100);
 }
 
 /* A list item has headline: correlation id */
@@ -294,7 +294,7 @@
   flex-direction: column;
   justify-content: flex-start;
   padding: 0.5em;
-  color: grey;
+  color: var(--style-color-neutral-100);
   font-size: var(--font-size-content-small);
 }
 
@@ -341,7 +341,7 @@
 /* search icon shows animation when it's row is clicked (and search is started) */
 .list-item:active .list-item-icons-search {
   display: flex !important;
-  color: var(--color-primary-white);
+  color: var(--style-color-on-primary);
   animation-name: resize-and-rotate;
   animation-duration: 1s;
   animation-fill-mode: both;

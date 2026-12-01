@@ -62,7 +62,7 @@
 #viewer .records-info-panel .info-panel-header {
   display: flex;
   text-transform: uppercase;
-  border-bottom: 1px solid var(--color-grey-60);
+  border-bottom: 1px solid var(--style-color-neutral-60);
   width: 100%;
   height: 40px;
   align-items: center;
@@ -113,19 +113,19 @@
   font-size: var(--font-size-headline-medium);
   font-weight: var(--font-weight-headline);
   line-height: var(--font-line-height-headline-medium);
-  border-bottom: 1px solid var(--color-grey-60);
+  border-bottom: 1px solid var(--style-color-neutral-60);
   align-items: center;
   display: flex;
 }
 
 #viewer .col .note {
-  border-bottom: 1px solid var(--color-grey-60);
+  border-bottom: 1px solid var(--style-color-neutral-60);
   align-items: center;
   display: none;
 }
 
 #viewer .header .material-icons {
-  padding: 8px;
+  padding: var(--spacing-8);
   font-size: 32px;
 }
 
