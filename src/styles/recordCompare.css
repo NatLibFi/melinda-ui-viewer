@@ -24,7 +24,7 @@
   margin: var(--spacing-8) 0;
   padding-inline: var(--layout-page-margin);
   font-family: var(--font-family-content);
-  font-size: 14px;
+  font-size: var(--font-size-content-small);
 
   &[hidden] {
     display: none;
@@ -32,12 +32,12 @@
 
   .match-compare-count {
     display: inline-block;
-    min-width: 22px;
+    min-width: var(--spacing-24);
     margin-right: var(--spacing-4);
     padding: 0 var(--spacing-6);
     border-radius: 10px;
     background-color: var(--style-color-neutral-20);
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
     text-align: center;
   }
 

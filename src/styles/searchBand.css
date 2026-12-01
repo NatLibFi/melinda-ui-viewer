@@ -7,7 +7,7 @@
 /* a link yet, see #11).                                                        */
 /* ---------------------------------------------------------------------------- */
 
-.search-band {
+#viewer .search-band {
   background-color: var(--style-color-primary-20);
   padding-block: var(--spacing-32);   /* the side margin comes from .layout-container */
 }
@@ -24,7 +24,7 @@
 }
 
 /* One centred row, bottom aligned, wraps on narrow windows */
-.search-form {
+#viewer .search-form {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -47,11 +47,11 @@
   }
 }
 
-.search-log-type {
+#viewer .search-log-type {
   flex: 0 0 10rem;
 }
 
-.search-id {
+#viewer .search-id {
   flex: 1 1 26rem;
   max-width: 40rem;
 
@@ -66,13 +66,13 @@
   }
 }
 
-.search-form .search-sequence {
+#viewer .search-form .search-sequence {
   flex: 0 0 auto;
   width: min-content;   /* the label above the stepper, not beside it */
 }
 
 /* Sequence stepper: < [select or input] > */
-.sequence-stepper {
+#viewer .sequence-stepper {
   display: flex;
   align-items: center;
   gap: var(--spacing-4);
@@ -106,10 +106,10 @@
     all: unset;
     box-sizing: border-box;
     display: grid;
-    flex: 0 0 40px;
+    flex: 0 0 var(--spacing-40);
     place-items: center;
-    width: 40px;
-    height: 48px;
+    width: var(--spacing-40);
+    height: var(--spacing-48);
     border: 1px solid var(--style-color-primary);
     border-radius: 4px;
     background-color: var(--style-color-background);
@@ -133,7 +133,7 @@
   }
 }
 
-.search-buttons {
+#viewer .search-buttons {
   display: flex;
   gap: var(--spacing-12);
 
@@ -145,7 +145,7 @@
 
 /* Up to 600 px wide the ID field takes the whole row */
 @media (max-width: 600px) {
-  .search-id {
+  #viewer .search-id {
     flex-basis: 100%;
   }
 }

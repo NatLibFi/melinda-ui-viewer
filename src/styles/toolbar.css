@@ -5,32 +5,32 @@
 /* ---------------------------------------------------------------------------- */
 
 /* A line under the actions, as under the search band */
-.log-toolbar .toolbar-actions {
+#viewer .log-toolbar .toolbar-actions {
   border-bottom: 1px solid var(--style-color-neutral-40);
 }
 
 /* Dropdown content: centred, one column, 16 px apart */
-.log-toolbar .dropdown-action {
+#viewer .log-toolbar .dropdown-action {
   gap: var(--spacing-16);
 }
 
-.log-toolbar .dropdown-text {
+#viewer .log-toolbar .dropdown-text {
   max-width: 70ch;
   margin: 0;
   text-align: center;
 }
 
-.log-toolbar ul.dropdown-text {
+#viewer .log-toolbar ul.dropdown-text {
   text-align: start;
 }
 
 /* commons .icon-on-left spaces only .material-icons (#11) */
-.log-toolbar .dropdown-action > button i {
+#viewer .log-toolbar .dropdown-action > button i {
   margin-right: var(--spacing-8);
 }
 
 /* Lataa tiedosto: what to download, a radio group left aligned in the centred column */
-.log-toolbar .export-scope {
+#viewer .log-toolbar .export-scope {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-8);
@@ -48,13 +48,13 @@
   }
 }
 
-.log-toolbar .export-scope-options {
+#viewer .log-toolbar .export-scope-options {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-8);
 }
 
-.log-toolbar .export-scope-hint {
+#viewer .log-toolbar .export-scope-hint {
   max-width: 60ch;
   margin: 0;
   color: var(--style-color-primary);
@@ -62,7 +62,7 @@
 }
 
 /* Avaa tiedosto: the label above, then Selaa, the selected file name and Poista valinta on one row */
-.log-toolbar .file-input {
+#viewer .log-toolbar .file-input {
   flex-basis: auto;
   max-width: 100%;
 
@@ -71,7 +71,7 @@
   }
 }
 
-.log-toolbar .file-input-row {
+#viewer .log-toolbar .file-input-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -99,7 +99,7 @@
 }
 
 /* A pinned dropdown is part of the page: space between it and the records */
-.log-toolbar .toolbar-dropdown.pin {
+#viewer .log-toolbar .toolbar-dropdown.pin {
   margin-bottom: var(--spacing-24);
 }
 
@@ -130,6 +130,6 @@
   }
 
   li > ul > li {
-    margin-bottom: 1px;
+    margin-bottom: var(--spacing-2);
   }
 }

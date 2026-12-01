@@ -34,6 +34,8 @@
 /* ---------------------------------------------------------------------------- */
 /* ---Header and Site footer---*/
 
+/* The page shell of both pages (viewer and login), outside #viewer */
+
 /* Full width header and footer (.header-full-width, .footer-full-width) with the page margin */
 /* on the sides, so the logos line up with the search band, the actions and the records       */
 .site-header.header-full-width {
@@ -54,7 +56,7 @@
 
 /* A button that looks like a commons icon link (.link .icon-link), 8 px between icon and text: */
 /* Valitse listasta in the search band and the log actions                                    */
-.link-button {
+#viewer .link-button {
   all: unset;
   display: inline-flex;
   align-items: center;
