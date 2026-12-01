@@ -46,3 +46,34 @@
 .log-toolbar .toolbar-dropdown.pin {
   margin-bottom: var(--spacing-24);
 }
+
+/* Lokin lisätiedot: the two columns are grouped in the middle */
+#viewer .records-info .info-panel-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--spacing-64);
+  width: 100%;
+}
+
+#viewer .info-panel-content .panel-content-col {
+  display: flex;
+  min-width: 0;
+
+  li {
+    margin-bottom: var(--spacing-4);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-list-small);
+    font-weight: var(--font-weight-content);
+    line-height: var(--font-line-height-list-medium);
+  }
+
+  li > b,
+  li > i {
+    font-family: var(--font-family-list);
+  }
+
+  li > ul > li {
+    margin-bottom: 1px;
+  }
+}

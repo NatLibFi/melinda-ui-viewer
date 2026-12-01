@@ -36,7 +36,7 @@
   "dependencies": {
     "@natlibfi/melinda-commons": "^16.0.0",
     "@natlibfi/melinda-rest-api-client": "^7.0.0-alpha.5",
-    "@natlibfi/melinda-ui-commons": "^8.0.0-alpha.5",
+    "@natlibfi/melinda-ui-commons": "^8.0.0-alpha.7",
     "@natlibfi/passport-melinda-aleph": "^6.0.0-alpha.4",
     "@natlibfi/passport-melinda-jwt": "^3.0.2",
     "cookie-parser": "^1.4.7",

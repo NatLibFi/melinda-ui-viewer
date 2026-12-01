@@ -1,0 +1,48 @@
+/* ---------------------------------------------------------------------------- */
+/* Records of the log (recordCards.hbs): commons Record cards                   */
+/* ---------------------------------------------------------------------------- */
+/*                                                                              */
+/* The commons .record-cards grid (as many 320 px or wider columns as fit) on   */
+/* the full width: 24 px above and below the cards and between them, the page  */
+/* margin on the sides. Merge log view three cards, match log view two.         */
+/*                                                                              */
+/* Up to 1366 px wide (720p and laptops) the cards are tighter, so a record     */
+/* gets more room: 8 px around and between the cards, 12 px inline padding,     */
+/* content 8 px top and 12 px bottom.                                           */
+/* ---------------------------------------------------------------------------- */
+
+#viewer .record-and-info-panels {
+  display: flex;
+  flex-direction: column;
+}
+
+#viewer .record-merge-panel.record-cards {
+  box-sizing: border-box;
+  gap: var(--spacing-24);
+  padding: var(--spacing-24) var(--layout-page-margin);
+}
+
+#viewer .record-cards > .col {
+  min-width: 0;
+}
+
+/* Long MARC rows wrap (commons); anything wider scrolls inside the card, not the page */
+#viewer .record-cards .record-card-content {
+  overflow-x: auto;
+}
+
+@media screen and (max-width: 1366px) {
+  #viewer .record-merge-panel.record-cards {
+    gap: var(--spacing-8);
+    padding: var(--spacing-8);
+  }
+
+  #viewer .record-cards .record-card {
+    --record-card-padding-inline: var(--spacing-12);
+  }
+
+  #viewer .record-cards .record-card-content {
+    padding-top: var(--spacing-8);
+    padding-bottom: var(--spacing-12);
+  }
+}

@@ -22,6 +22,7 @@
   justify-content: center;
   gap: var(--spacing-8) var(--spacing-24);
   margin: var(--spacing-8) 0;
+  padding-inline: var(--layout-page-margin);
   font-family: var(--font-family-content);
   font-size: 14px;
 
@@ -62,39 +63,46 @@
 
 @media screen and (min-width: 700px) {
   #viewer .record-merge-panel.match-compare {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 48vw));
-    justify-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
+    /* The field rows are rows of this grid (subgrid): no gap between them */
+    row-gap: 0;
 
     /* !important: searchLog.mjs shows the column with an inline display: block.
        Columns it hides (inline display: none) stay hidden. */
     .col:not([style*="display: none"]) {
       display: grid !important;
       grid-template-rows: subgrid;
-      width: auto;
       min-width: 0;
     }
 
-    .col > .box-shadow {
+    .col > .record-card {
       display: grid;
       grid-row: 1 / -1;
       grid-template-rows: subgrid;
-      min-width: 0;
     }
 
-    .header {
+    .record-card-header {
       grid-row: 1;
     }
 
-    .note {
+    .record-card-note {
       grid-row: 2;
+    }
+
+    /* One column of the card width, so long rows wrap instead of widening the record */
+    .record-card-content {
+      display: grid;
+      grid-row: 3 / -1;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .marc-record {
       display: grid;
-      grid-row: 3 / -1;
+      grid-row: 1 / -1;
       grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
       min-width: 0;
     }
   }
@@ -118,7 +126,8 @@
     background: repeating-linear-gradient(135deg, transparent 0 6px, var(--style-color-neutral-20) 6px 8px);
   }
 
-  .match-compare-noise {
+  /* Dimmed. A gap row keeps its stripes, as opposite any other field */
+  .match-compare-noise:not(.match-compare-gap) {
     background: none;
     opacity: 0.55;
   }
@@ -151,10 +160,17 @@
   display: none;
 }
 
-/* Narrow screens: the records one after the other, no gaps */
+/* Narrow screens: the records one after the other, no gaps. One column, so the grid rows */
+/* recordCompare.mjs sets on the columns are not used                                      */
 @media screen and (max-width: 699px) {
-  #viewer .record-merge-panel.match-compare .match-compare-gap {
-    display: none;
+  #viewer .record-merge-panel.match-compare {
+    .col {
+      grid-row: auto !important;
+    }
+
+    .match-compare-gap {
+      display: none;
+    }
   }
 }
 
@@ -170,6 +186,7 @@
   justify-content: center;
   gap: var(--spacing-8);
   margin: var(--spacing-8) 0;
+  padding-inline: var(--layout-page-margin);
   font-family: var(--font-family-content);
   font-size: var(--font-size-content-small);
 }

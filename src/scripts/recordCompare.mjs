@@ -34,10 +34,12 @@ export function showMatchCompare(incomingRecord, melindaRecord) {
     const card = panel.querySelector(selector);
     const recordDiv = card.querySelector('.marc-record');
 
+    // The "Ei tietuetta" text of an empty card (setRecordCard)
+    card.querySelector('.record-card-empty')?.remove();
     recordDiv.replaceChildren(...rows.map(row => createRow(row, side)));
 
     // The column spans the header, the note and one grid row per field pair,
-    // the card and the record use the rows of the column (subgrid)
+    // the card, its content and the record use the rows of the column (subgrid)
     card.parentElement.style.gridRow = `1 / span ${rows.length + 2}`;
   });
 

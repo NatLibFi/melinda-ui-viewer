@@ -14,7 +14,7 @@ import {oneDayInMs} from '/scripts/searchModal.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
-import {showRecord} from '/shared/scripts/marcRecordUi.js';
+import {setRecordCard} from '/shared/scripts/recordCard.js';
 import {startProcess, stopProcess} from '/shared/scripts/progressbar.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
 import {eventHandled} from '/shared/scripts/uiUtils.js';
@@ -175,10 +175,10 @@ window.loadLog = (event) => {
   const col3 = document.querySelector('#viewer #record3').parentElement;
   const col4 = document.querySelector('#viewer #record4').parentElement;
 
-  const matchSelectWrap = document.querySelector('.col .header .select');
-  matchSelectWrap.style.visibility = 'hidden';
+  const matchSelectWrap = document.querySelector('#viewer #record4 .record-card-actions');
+  matchSelectWrap.style.display = 'none';
 
-  const matchSelect = document.querySelector('.col .header #match');
+  const matchSelect = document.querySelector('#viewer #record4 #match');
   matchSelect.innerHTML = '';
 
   if (logType === 'EMPTY_LOG') {
@@ -208,11 +208,11 @@ window.loadLog = (event) => {
     setLogActions();
 
     setRecordTopInfo('record1', `Sisääntuleva tietue`);
-    showRecord({}, 'record1', {}, 'viewer');
+    showCardRecord('record1', {});
     setRecordTopInfo('record2', `Melinda-tietue`);
-    showRecord({}, 'record2', {}, 'viewer');
+    showCardRecord('record2', {});
     setRecordTopInfo('record3', 'Yhdistetty tietue');
-    showRecord({}, 'record3', {}, 'viewer');
+    showCardRecord('record3', {});
 
     infoCol1.innerHTML = '';
     infoCol2.innerHTML = '';
@@ -241,11 +241,11 @@ window.loadLog = (event) => {
       col4.style.display = 'none';
 
       setRecordTopInfo('record1', `Sisääntuleva tietue${data.preference.recordName === 'incomingRecord' ? ' (Suositaan)' : ''}`, false);
-      showRecord(data.incomingRecord, 'record1', {}, 'viewer');
+      showCardRecord('record1', data.incomingRecord);
       setRecordTopInfo('record2', `Melinda-tietue${data.preference.recordName === 'databaseRecord' ? ' (Suositaan)' : ''}`, false);
-      showRecord(data.databaseRecord, 'record2', {}, 'viewer');
+      showCardRecord('record2', data.databaseRecord);
       setRecordTopInfo('record3', 'Yhdistetty tietue');
-      showRecord(data.mergedRecord, 'record3', {}, 'viewer');
+      showCardRecord('record3', data.mergedRecord);
       showMergeHighlight(data);
     });
 
@@ -399,17 +399,17 @@ function createLiHtml(listItem) {
 window.loadMatch = (event) => {
   eventHandled(event);
   const sequenceSelect = document.querySelector(`#viewer #sequence`).value;
-  const matchSelectWrap = document.querySelector(`.col .header .select`);
+  const matchSelectWrap = document.querySelector('#viewer #record4 .record-card-actions');
 
   idbGetLogs(sequenceSelect).then(data => {
-    matchSelectWrap.style.visibility = data.matchResult.length > 1 ? 'visible' : 'hidden';
+    matchSelectWrap.style.display = data.matchResult.length > 1 ? '' : 'none';
     setRecordTopInfo('record1', 'Sisääntuleva tietue', false);
     clearMergeHighlight();
     if (data.matchResult.length === 0) {
       clearMatchCompare();
-      showRecord(data.incomingRecord, 'record1', {}, 'viewer');
+      showCardRecord('record1', data.incomingRecord);
       setRecordTopInfo('record4', 'Vastaava Melinda-tietue', '<ul><li>Ei löytynyt</li></ul>');
-      showRecord({}, 'record4', {}, 'viewer');
+      showCardRecord('record4', {});
       return;
     }
     const {record, note} = getMergeCandidateInfo(data.matchResult[event.target.value]);
@@ -470,36 +470,15 @@ function formatMatchReport(matchReportObject) {
   return matchReport;
 }
 
-function setRecordTopInfo(record, title, additional = false) {
-  document.querySelector(`#viewer #${record} .title`).innerHTML = `${title}`;
-
-  if (additional === false) {
-    document.querySelector(`#viewer #${record} .note`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #hideNote`).style.display = 'none';
-  }
-
-  if (additional !== false) {
-    document.querySelector(`#viewer #${record} .note`).style.display = 'flex';
-    document.querySelector(`#viewer #${record} .note`).innerHTML = `${additional}`;
-    document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #hideNote`).style.display = 'flex';
-  }
+// Title and record info (note) of a record card. A note (HTML built here) is shown open, false removes it
+function setRecordTopInfo(record, title, note = false) {
+  setRecordCard(document.querySelector(`#viewer #${record}`), {title, note});
 }
 
-window.showNote = (event, record) => {
-  eventHandled(event);
-  document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-  document.querySelector(`#viewer #${record} #hideNote`).style.display = 'flex';
-  document.querySelector(`#viewer #${record} .note`).style.display = 'flex';
-};
-
-window.hideNote = (event, record) => {
-  eventHandled(event);
-  document.querySelector(`#viewer #${record} #showNote`).style.display = 'flex';
-  document.querySelector(`#viewer #${record} #hideNote`).style.display = 'none';
-  document.querySelector(`#viewer #${record} .note`).style.display = 'none';
-};
+// A missing record shows the "Ei tietuetta" text of the card
+function showCardRecord(record, marcRecord) {
+  setRecordCard(document.querySelector(`#viewer #${record}`), {record: marcRecord ?? {}});
+}
 
 export function setDataToIndexedDB(logs, sequence, id) {
   const select = document.querySelector(`#viewer #sequence`);
