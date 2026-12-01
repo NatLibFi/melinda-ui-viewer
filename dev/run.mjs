@@ -4,7 +4,7 @@
 // Commons: DEV_COMMONS (default: the local checkout ../ui-update/melinda-ui-commons/src).
 // Font Awesome: FONT_AWESOME_KIT, or FONT_AWESOME_LOCATION (default: melinda-ui-design's licensed copy).
 import http from 'node:http';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 
 const here = import.meta.dirname;
@@ -28,11 +28,35 @@ const mergeLogs = [{
 }];
 
 const list = [{correlationId: log.correlationId, logItemTypes: ['MATCH_LOG', 'MERGE_LOG'], creationTime: log.creationTime, catalogers: [log.cataloger]}];
+// expanded=1 (the log list modal): one item per log type; the second id is over 7 days old
+const oldCreationTime = new Date(Date.parse(log.creationTime) - 10 * 24 * 60 * 60 * 1000).toISOString();
+const expandedList = [
+  ...['MATCH_LOG', 'MERGE_LOG'].map(logItemType => ({correlationId: log.correlationId, logItemType, cataloger: log.cataloger, creationTime: log.creationTime, logCount: 1})),
+  {correlationId: '00000000-0000-4000-8000-000000000002', logItemType: 'MATCH_LOG', cataloger: log.cataloger, creationTime: oldCreationTime, logCount: 1},
+  // more ids for a realistic list (unless a real list file is found below); every id opens the same stub logs
+  ...Array.from({length: 22}, (_, i) => {
+    const hex = (i + 3).toString(16).padStart(12, '0');
+    const creationTime = new Date(Date.now() - (i * 37 + 2) * 60 * 60 * 1000).toISOString();
+    const cataloger = ['IMP_EXAMPLE', 'IMP_HELMET', 'LOAD_ALEPH', 'KVP_TESTER'][i % 4];
+    const types = i % 3 === 0 ? ['MATCH_LOG'] : ['MATCH_LOG', 'MERGE_LOG'];
+    return types.map(logItemType => ({correlationId: `${['3c421860', '03769071', 'a1b2c3d4', '7f00e2aa'][i % 4]}-0000-4000-8000-${hex}`, logItemType, cataloger, creationTime, logCount: logItemType === 'MATCH_LOG' ? (i % 5) + 1 : 1}));
+  }).flat()
+];
+
+// A real correlation id list (expanded=1 response) outside the repo, if there is one: DEV_LOG_LIST, default
+// ../List-example.json. The repo is public, so real data stays outside it. The stub ids above are kept first.
+const realListFile = path.resolve(repo, process.env.DEV_LOG_LIST || '../List-example.json');
+if (existsSync(realListFile)) {
+  const realList = JSON.parse(readFileSync(realListFile, 'utf8'));
+  expandedList.splice(3, Infinity, ...realList); // keep the 3 fixture logs, drop the made-up ids
+  console.log(`DEV STUB: correlation id list from ${realListFile} (${realList.length} logs)`);
+}
+const catalogers = [...new Set(expandedList.map(i => i.cataloger))];
 
 const stub = http.createServer((req, res) => {
   const [pathname, query = ''] = req.url.split('?');
   const isMerge = new URLSearchParams(query).get('logItemType') === 'MERGE_LOG';
-  const body = pathname === '/logs' ? (isMerge ? mergeLogs : logs) : pathname === '/logs/list' ? list : pathname === '/logs/catalogers' ? [log.cataloger] : {status: 'ok'};
+  const body = pathname === '/logs' ? (isMerge ? mergeLogs : logs) : pathname === '/logs/list' ? (new URLSearchParams(query).get('expanded') === '1' ? expandedList : list) : pathname === '/logs/catalogers' ? catalogers : {status: 'ok'};
   res.writeHead(200, {'content-type': 'application/json'});
   res.end(JSON.stringify(body));
 });
