@@ -71,9 +71,11 @@ window.initialize = function () {
       const file = fileInput.files[0];
       checkFile(file);
 
-      file
-        ? (fileNameDiv.textContent = file.name, fileNameDiv.classList.add('file-selected'), clearFileSelectButton.style.display = 'flex')
-        : (fileNameDiv.textContent = 'Ei valittua tiedostoa', fileNameDiv.classList.remove('file-selected'), clearFileSelectButton.style.display = 'none');
+      // A long name (<correlation id>_<sequence>_<log type>.json) stays on one line: the full name is in title
+      fileNameDiv.textContent = file ? file.name : 'Ei valittua tiedostoa';
+      fileNameDiv.title = file ? file.name : '';
+      fileNameDiv.classList.toggle('file-selected', Boolean(file));
+      clearFileSelectButton.hidden = !file;
 
     });
 

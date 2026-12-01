@@ -51,30 +51,88 @@
   <div class="toolbar-dropdowns">
 
     {{#> localPartials/toolbarDropdown id="exportDropdown" header="Lataa tiedosto"}}
-      <p class="dropdown-text">Lataa näytettävä loki (ID, sekvenssi ja tietueet) JSON-tiedostona omalle laitteellesi.
-        Tiedoston voi avata myöhemmin lukunäkymään toiminnolla Avaa tiedosto.</p>
+      <p class="dropdown-text">Lataa lokeja (ID, sekvenssi ja tietueet) JSON-tiedostona omalle laitteellesi.
+        Näytettävän sekvenssin voi avata myöhemmin lukunäkymään toiminnolla Avaa tiedosto.</p>
+      <fieldset class="export-scope">
+        <legend>Ladattavat lokit</legend>
+        <div class="export-scope-options">
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="sequence" checked>
+                  <span></span>
+                </div>
+                Näytettävä sekvenssi
+              </label>
+            </div>
+          </div>
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="sequenceBoth">
+                  <span></span>
+                </div>
+                Näytettävä sekvenssi match- ja merge-lokista
+              </label>
+            </div>
+          </div>
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="protected" aria-describedby="exportProtectedHint">
+                  <span></span>
+                </div>
+                Turvatut sekvenssit match- ja merge-lokista
+              </label>
+            </div>
+          </div>
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="all">
+                  <span></span>
+                </div>
+                Kaikki ID:n match- ja merge-lokit
+              </label>
+            </div>
+          </div>
+        </div>
+        <p id="exportProtectedHint" class="export-scope-hint">Turvatun merge-lokin match-loki ladataan aina mukaan.</p>
+      </fieldset>
       <button id="export" type="button" onclick="return downloadFile(event)" disabled>
         <i class="fa-regular fa-download" aria-hidden="true"></i>Lataa tiedosto
       </button>
     {{/localPartials/toolbarDropdown}}
 
     {{#> localPartials/toolbarDropdown id="importDropdown" header="Avaa tiedosto lukunäkymään"}}
-      <div class="file-input">
-        <input type="file" id="fileUpload" accept=".json, .txt" hidden>
-        <button id="fileSelect" type="button" class="alternate-blue" onclick="return openFileBrowse(event)">Selaa</button>
-        <span id="selectedFileName" class="file-name">Ei valittua tiedostoa</span>
-        <button id="clearFileSelect" type="button" class="link icon-link link-button" onclick="return clearSelectedFile(event)"
-          style="display: none">
-          <i class="fa-regular fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
-        </button>
+      <!-- File selection: the native file input is hidden, the Selaa button opens it. The button is named by -->
+      <!-- the label and Selaa, and described by the chosen file name (one line, full name in title).         -->
+      <div class="form-field-container small file-input">
+        <div class="label-wrapper">
+          <label id="fileUploadLabel" for="fileSelect">Lokitiedosto (.json tai .txt)</label>
+        </div>
+        <div class="file-input-row">
+          <input type="file" id="fileUpload" accept=".json, .txt" hidden>
+          <button id="fileSelect" type="button" class="alternate-blue" aria-labelledby="fileUploadLabel fileSelect"
+            aria-describedby="selectedFileName" onclick="return openFileBrowse(event)">Selaa</button>
+          <span id="selectedFileName" class="file-name" aria-live="polite">Ei valittua tiedostoa</span>
+          <button id="clearFileSelect" type="button" class="link icon-link link-button" onclick="return clearSelectedFile(event)"
+            hidden>
+            <i class="fa-regular fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
+          </button>
+        </div>
       </div>
+      <button id="confirmUploadButton" type="button" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
+        <i class="fa-regular fa-upload" aria-hidden="true"></i>Avaa tiedosto
+      </button>
       <ul class="dropdown-text">
         <li>Tiedoston pääte on oltava .json tai .txt, ja tietueiden on oltava json-muodossa.</li>
         <li>Tietueet avautuvat lukunäkymään, jossa niiden käsittelyä on rajoitettu.</li>
       </ul>
-      <button id="confirmUploadButton" type="button" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
-        <i class="fa-regular fa-upload" aria-hidden="true"></i>Avaa tiedosto
-      </button>
     {{/localPartials/toolbarDropdown}}
 
     {{#> localPartials/toolbarDropdown id="logInfoDropdown" header="Lokin lisätiedot"}}
