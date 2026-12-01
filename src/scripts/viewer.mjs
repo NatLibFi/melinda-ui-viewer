@@ -6,7 +6,7 @@
 /* Local imports */
 import {checkFile} from '/scripts/fileHandling.mjs';
 import {doIndexedDbCheck} from '/scripts/indexedDB.mjs';
-import {unselectDateButtons} from '/scripts/searchModal.mjs';
+import '/scripts/searchModal.mjs';
 
 /* Shared imports */
 import {disableElement} from '/shared/scripts/elements.js';
@@ -30,7 +30,6 @@ window.initialize = function () {
   addToolbarEventListeners();
   parseUrlParameters();
   doIndexedDbCheck();
-  addSearchModalEventListeners();
   addFileDialogEventListeners();
 
   function parseUrlParameters() {
@@ -58,34 +57,6 @@ window.initialize = function () {
       doSearchPress();
       showSnackbar({style: 'info', text: 'Haetaan linkin lokia...'});
     }
-  }
-
-  // event listeners for some elements for the correlation id list modal
-  function addSearchModalEventListeners() {
-    const modal = document.querySelector(`#correlationIdListModal`);
-    const modalContent = document.querySelector(`#correlationIdListModal #correlationIdListModalContent`);
-    const dateStartInput = document.querySelector(`#correlationIdListModal #dateStartInput`);
-    const dateEndInput = document.querySelector(`#correlationIdListModal #dateEndInput`);
-    const scrollToTopButton = document.querySelector(`#correlationIdListModal #scrollToTopButton`);
-
-    dateStartInput.addEventListener('click', event => {
-      event.stopPropagation();
-      unselectDateButtons();
-    });
-
-    dateEndInput.addEventListener('click', event => {
-      event.stopPropagation();
-      unselectDateButtons();
-    });
-
-    modal.addEventListener('scroll', event => {
-      eventHandled(event);
-      scrollToTopButton.style.display = modal.scrollTop > 100 ? 'block' : 'none';
-    });
-
-    modalContent.addEventListener('click', event => {
-      ignore(event);
-    });
   }
 
   // event listeners for the file selection in the Avaa tiedosto dropdown

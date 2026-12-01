@@ -10,7 +10,7 @@ import {getMatchLog, getMergeLog} from '/scripts/callRest.mjs';
 import {escapeHtml} from '/scripts/htmlUtils.mjs';
 import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
 import {clearMergeHighlight, showMergeHighlight} from '/scripts/mergeHighlight.mjs';
-import {oneDayInMs} from '/scripts/searchModal.mjs';
+import {setLastSearched} from '/scripts/searchModal.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
@@ -120,13 +120,9 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
       });
   }
 
+  // the log list dialog marks this log with the "Edellinen haku" tag
   function updateInfoTextWithSearchedId() {
-    const infoTextDiv = document.getElementById(`lastSearchedInfoText`);
-    const idSpan = document.createElement('span');
-    idSpan.classList.add('correlation-id-font');
-    idSpan.textContent = id;
-    infoTextDiv.replaceChildren('Edellinen haku: ', idSpan);
-    infoTextDiv.title = '';
+    setLastSearched(id, logType);
   }
 
   function showLogError() {

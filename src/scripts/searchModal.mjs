@@ -1,668 +1,334 @@
 //-----------------------------------------------------------------------------
-// Functions for search modal: filtering and selecting correlation id from list
+// Log list dialog ("Valitse listasta"): choose a log from the correlation id list
 //-----------------------------------------------------------------------------
+// views/partials/modalLogsList.hbs. The list (one item per log: correlationId, logItemType, cataloger,
+// creationTime, logCount) is fetched every time the dialog opens; the filters, sort and page stay.
+// The dialog shows one item per correlation id with its Match and Merge logs, 20 ids per page.
 
 /* Local imports */
-import {idbClearList, idbGetList, idbSetList} from '/scripts/indexedDB.mjs';
 import {getCorrelationIdList} from '/scripts/callRest.mjs';
-import {escapeHtml} from '/scripts/htmlUtils.mjs';
 
 /* Shared imports */
-import {highlightElement} from '/shared/scripts/elements.js';
 import {startProcess, stopProcess} from '/shared/scripts/progressbar.js';
-import {showSnackbar} from '/shared/scripts/snackbar.js';
-import {eventHandled} from '/shared/scripts/uiUtils.js';
 
 /* Local globals defined in Viewer app */
 /* global
-    clearFilters, doSearchPress, modalClose, updateOnChange
+    doSearchPress
 */
 
+const dayMs = 24 * 60 * 60 * 1000;
+const pageSize = 20;
+const logTypes = ['MATCH_LOG', 'MERGE_LOG'];
+const typeNames = {MATCH_LOG: 'Match', MERGE_LOG: 'Merge'};
+const ageNames = {today: 'Tänään', week: 'Viimeiset 7 vrk', old: 'Yli 7 vrk sitten'};
 
-export const oneDayInMs = 1 * 24 * 60 * 60 * 1000;
+const state = {logs: [], page: 1, lastSearched: {id: '', logType: ''}};
 
+const dialog = document.getElementById('logListDialog');
+const filtersForm = dialog.querySelector('[data-log-list-filters]');
+const sortSelect = dialog.querySelector('[data-log-list-sort]');
+
+
+//-----------------------------------------------------------------------------
+// Opening, closing and choosing
 
 window.openCorrelationIdListModal = function (event = undefined) {
-  const modal = document.querySelector(`#correlationIdListModal`);
-
-  modal.style.display = 'flex';
-  clearListView();
-  fetchCorrelationIdList();
+  event?.preventDefault();
+  dialog.showModal();
+  fetchList();
+  return false;
 };
 
-window.updateOnChange = (event) => {
-  eventHandled(event);
-  updateCorrelationIdListModal();
-};
-
-window.goToTop = function (event = undefined) {
-  eventHandled(event);
-  const modal = document.querySelector(`#correlationIdListModal`);
-  modal.scrollTo({top: 0, behavior: 'smooth'});
-};
-
-window.modalClose = function (event) {
-  eventHandled(event);
-  const modal = document.querySelector('#correlationIdListModal');
-  modal.style.display = 'none';
-};
-
-window.toggleListDetails = function (event = undefined) {
-  eventHandled(event);
-  const toggleListDetailsButton = document.getElementById('toggleListDetails');
-  toggleFilterButton(toggleListDetailsButton);
-  updateOnChange(new Event('change'));
-};
-
-window.toggleShowLogsByCreationDate = function (clickedDateButton) {
-  const dateStartInput = document.querySelector(`#correlationIdListModal #dateStartInput`);
-  const dateEndInput = document.querySelector(`#correlationIdListModal #dateEndInput`);
-  const todayButton = document.getElementById('creationTimeToday');
-  const weekAgoButton = document.getElementById('creationTimeWeekAgo');
-
-  const dateFormatter = Intl.DateTimeFormat('sv-SE');
-  const dateToday = dateFormatter.format(new Date());
-  const dateOverSevenDaysAgo = dateFormatter.format(new Date() - 7 * oneDayInMs);
-
-  if (clickedDateButton === 'today') {
-    toggleFilterButton(todayButton);
-
-    todayButton.dataset.value === 'true'
-      ? (dateStartInput.value = dateToday, dateEndInput.value = dateToday)
-      : (dateStartInput.value = '', dateEndInput.value = '');
-
-    if (todayButton.dataset.value === 'true' && weekAgoButton.dataset.value === 'true') {
-      toggleFilterButton(weekAgoButton);
-    }
-  }
-
-  if (clickedDateButton === 'weekAgo') {
-    toggleFilterButton(weekAgoButton);
-
-    weekAgoButton.dataset.value === 'true'
-      ? (dateEndInput.value = dateOverSevenDaysAgo, dateStartInput.value = '')
-      : (dateEndInput.value = '', dateEndInput.value = '');
-
-    if (weekAgoButton.dataset.value === 'true' && todayButton.dataset.value === 'true') {
-      toggleFilterButton(todayButton);
-    }
-  }
-
-  updateOnChange(new Event('change'));
-
-};
-
-window.clearFilters = function (event = undefined) {
-
-  if (!event) {
-    resetDateFilteringButtons();
-    return;
-  }
-
-  if (event.target.id === 'clearFiltersButton') {
-    resetDateFilteringButtons();
-    resetFilteringInputs();
-    resetLogTypeFilteringButtons();
-    resetCatalogerFilteringButtons();
-    resetDetailsButton();
-    updateOnChange(event);
-  }
-
-  function resetDateFilteringButtons() {
-    const todayButton = document.getElementById('creationTimeToday');
-    const weekAgoButton = document.getElementById('creationTimeWeekAgo');
-    unselectFilteringButtons(todayButton, weekAgoButton);
-    setDefaultTitles(todayButton, weekAgoButton);
-  }
-
-  function resetFilteringInputs() {
-    const dateStartInput = document.querySelector(`#correlationIdListModal #dateStartInput`);
-    const dateEndInput = document.querySelector(`#correlationIdListModal #dateEndInput`);
-    const correlationIdInput = document.getElementById(`correlationIdInput`);
-
-    dateStartInput.value = '';
-    dateEndInput.value = '';
-    correlationIdInput.value = '';
-  }
-
-  function resetLogTypeFilteringButtons() {
-    const logTypeButtons = document.getElementById('logTypeToggleContainer').children;
-
-    selectFilteringButtons(...logTypeButtons);
-    setDefaultTitles(...logTypeButtons);
-  }
-
-  function resetDetailsButton() {
-    const listDetailsSelect = document.querySelector(`#correlationIdListModal #toggleListDetails`);
-
-    selectFilteringButtons(listDetailsSelect);
-    setDefaultTitles(listDetailsSelect);
-  }
-
-  function resetCatalogerFilteringButtons() {
-    const catalogerButtons = document.getElementById('catalogerToggleContainer').children;
-
-    selectFilteringButtons(...catalogerButtons);
-    setDefaultTitles(...catalogerButtons);
-  }
-
-  function unselectFilteringButtons(...buttons) {
-    buttons.forEach(button => {
-      button.dataset.value = 'false';
-      button.classList.remove('select-button-selected');
-    });
-  }
-
-  function selectFilteringButtons(...buttons) {
-    buttons.forEach(button => {
-      button.dataset.value = 'true';
-      button.classList.add('select-button-selected');
-    });
-  }
-
-  function setDefaultTitles(...buttons) {
-    buttons.forEach(button => button.title = button.dataset.titleA);
-  }
-};
-
-export function unselectDateButtons() {
-  const todayButton = document.getElementById('creationTimeToday');
-  const weekAgoButton = document.getElementById('creationTimeWeekAgo');
-
-  if (todayButton.classList.contains('select-button-selected') || weekAgoButton.classList.contains('select-button-selected')) {
-    clearFilters();
-  }
+// searchLog.mjs calls this when a search starts: the item gets the "Edellinen haku" tag
+export function setLastSearched(id, logType) {
+  state.lastSearched = {id, logType};
 }
 
-function toggleFilterButton(filterButton) {
-  const filterButtonValue = filterButton.dataset.value;
-  const {titleA} = filterButton.dataset;
-  const {titleB} = filterButton.dataset;
+dialog.querySelector('[data-log-list-close]').addEventListener('click', () => dialog.close());
+dialog.querySelector('[data-log-list-retry]').addEventListener('click', () => fetchList());
+// a click on the backdrop closes the dialog
+dialog.addEventListener('click', event => event.target === dialog && dialog.close());
 
-  filterButton.dataset.value = filterButtonValue !== 'true';
-  filterButton.classList.toggle('select-button-selected');
-  filterButton.title = filterButton.title === titleA ? titleB : titleA;
+filtersForm.addEventListener('input', () => {
+  state.page = 1;
+  render();
+});
+
+sortSelect.addEventListener('change', () => {
+  state.page = 1;
+  render();
+});
+
+function choose(correlationId, logItemType) {
+  document.querySelector('#viewer #id').value = correlationId;
+  document.querySelector('#viewer #logType').value = logItemType;
+  document.querySelector('#viewer #sequenceInput').value = '';
+  document.querySelector('#viewer #sequence').value = '';
+  dialog.close();
+  doSearchPress();
 }
 
-function clearListView() {
-  const correlationIdList = document.querySelector(`#correlationIdListModal #correlationIdList`);
-  const selectSorting = document.querySelector(`#correlationIdListModal #correlationIdListSorting`);
-  const infoTextDiv = document.getElementById(`lastSearchedInfoText`);
 
-  const dateStartInput = document.getElementById(`dateStartInput`);
-  const dateEndInput = document.getElementById(`dateEndInput`);
+//-----------------------------------------------------------------------------
+// Data
 
-  const filterButtons = document.querySelectorAll('.select-button');
+async function fetchList() {
+  const count = dialog.querySelector('[data-log-list-count]');
+  const error = dialog.querySelector('[data-log-list-error]');
 
-  correlationIdList.replaceChildren();
-  selectSorting.style.visibility = 'hidden';
-  infoTextDiv.classList.remove('link-active');
-
-  if (dateStartInput.value === '') {
-    dateStartInput.setAttribute('type', 'text');
-    dateStartInput.placeholder = 'Alkupvm';
-  }
-
-  if (dateEndInput.value === '') {
-    dateEndInput.setAttribute('type', 'text');
-    dateEndInput.placeholder = 'Loppupvm';
-  }
-
-  filterButtons.forEach((button) => {
-    if (button.title === '') {
-      button.title = button.dataset.titleA;
-    }
-  });
-
-  setOrClearErrorMessageAndStyle({clear: true});
-}
-
-function fetchCorrelationIdList() {
-  const expanded = '1';
-  const logItemTypes = ['MATCH_LOG', 'MERGE_LOG'];
-
+  error.hidden = true;
+  count.textContent = 'Haetaan lokeja…';
   startProcess();
-  idbClearList();
 
-  getCorrelationIdList(expanded, logItemTypes)
-    .then((data) => {
-      testIfObjects(data);
-      setCorrelationIdListDataToIndexedDB(data);
-    })
-    .catch((error) => {
-      setOrClearErrorMessageAndStyle({set: true, text: 'Valitettavasti listaa ei pystytty juuri nyt hakemaan'});
-      console.log('Error while fetching correlation id list: ', error);
-      stopProcess();
-    });
+  try {
+    const list = await getCorrelationIdList('1', logTypes);
 
-
-  function testIfObjects(elements) {
-    const objects = elements.filter(element => typeof element === 'object');
-
-    if (objects.length !== elements.length) {
+    if (!Array.isArray(list) || list.some(item => typeof item !== 'object' || item === null)) {
       throw new Error('Correlation id list should contain only objects');
     }
+
+    state.logs = list.map(item => ({...item, time: Date.parse(item.creationTime)}));
+    fillCatalogers();
+    render();
+  } catch (err) {
+    console.log('Error while fetching correlation id list: ', err);
+    state.logs = [];
+    error.hidden = false;
+    count.textContent = '';
+    render();
+  } finally {
+    stopProcess();
   }
 }
 
-function updateCorrelationIdListModal() {
-  clearListView();
+function fillCatalogers() {
+  const select = filtersForm.elements.cataloger;
+  const selected = select.value;
+  const catalogers = [...new Set(state.logs.map(log => log.cataloger).filter(Boolean))].sort();
 
-  idbGetList('correlationIdList')
-    .then((data) => {
-      updateListView(data);
-    })
-    .catch((error) => {
-      console.log('Error getting correlation id list from indexedDB (if undefined, probably it is not yet set): ', error);
-      showSnackbar({style: 'info', text: 'Odota hetki listan päivittymistä'});
+  select.replaceChildren(new Option('Kaikki', ''), ...catalogers.map(cataloger => new Option(cataloger, cataloger)));
+  select.value = catalogers.includes(selected) ? selected : '';
+}
+
+function ageMatches(log, age) {
+  const now = Date.now();
+
+  if (age === 'today') {
+    return new Date(log.time).toDateString() === new Date(now).toDateString();
+  }
+
+  if (age === 'week') {
+    return log.time >= now - 7 * dayMs;
+  }
+
+  if (age === 'old') {
+    return log.time < now - 7 * dayMs;
+  }
+
+  return true;
+}
+
+// The logs that pass the filters, sorted, as one group per correlation id
+function filteredGroups(filters) {
+  const text = filters.text.trim().toLowerCase();
+  const sort = sortSelect.value;
+  const logs = state.logs
+    .filter(log => !text || log.correlationId.toLowerCase().includes(text))
+    .filter(log => !filters.cataloger || log.cataloger === filters.cataloger)
+    .filter(log => !filters.type || log.logItemType === filters.type)
+    .filter(log => ageMatches(log, filters.age));
+
+  const groups = new Map();
+  logs.forEach(log => groups.has(log.correlationId) ? groups.get(log.correlationId).push(log) : groups.set(log.correlationId, [log]));
+
+  // the newest log of the id stands for the id (cataloger, time, sorting)
+  return [...groups.values()]
+    .map(groupLogs => ({logs: groupLogs, newest: groupLogs.reduce((a, b) => a.time >= b.time ? a : b)}))
+    .sort((a, b) => {
+      if (sort === 'id') {
+        return a.newest.correlationId.localeCompare(b.newest.correlationId);
+      }
+
+      return sort === 'oldest' ? a.newest.time - b.newest.time : b.newest.time - a.newest.time;
     });
 }
 
-function setCorrelationIdListDataToIndexedDB(data) {
-  idbSetList('correlationIdList', data);
-  console.log('Correlation id list: ', data);
-  updateOnChange(new Event('change'));
+
+//-----------------------------------------------------------------------------
+// Rendering
+
+function render() {
+  const filters = Object.fromEntries(new FormData(filtersForm));
+  const groups = filteredGroups(filters);
+  const pageCount = Math.max(1, Math.ceil(groups.length / pageSize));
+
+  state.page = Math.min(state.page, pageCount);
+
+  const first = (state.page - 1) * pageSize;
+  const pageGroups = groups.slice(first, first + pageSize);
+  const failed = !dialog.querySelector('[data-log-list-error]').hidden;
+
+  if (!failed) {
+    dialog.querySelector('[data-log-list-count]').textContent = groups.length === 0
+      ? 'Ei näytettäviä ID:itä'
+      : `Näytetään ${first + 1}–${first + pageGroups.length} / ${groups.length} ID:tä`;
+  }
+
+  renderActiveFilters(filters);
+  dialog.querySelector('[data-log-list-items]').replaceChildren(...pageGroups.map(renderItem));
+  dialog.querySelector('[data-log-list-empty]').hidden = failed || groups.length > 0;
+  renderPagination(pageCount);
 }
 
-function updateListView(correlationIdList) {
-  updateToggleButtons();
-  const updatedList = filterAndSortCorrelationIdList();
-  showSearchResultsInfo(updatedList.length, correlationIdList.length);
+function renderActiveFilters(filters) {
+  const list = dialog.querySelector('[data-log-list-active]');
+  const labels = {text: value => `ID: ${value}`, cataloger: value => value, type: value => typeNames[value], age: value => ageNames[value]};
 
-  if (updatedList.length === 0) {
-    stopProcess();
+  list.replaceChildren(...Object.entries(filters).filter(([, value]) => value.trim()).map(([name, value]) => {
+    const button = el('button', {type: 'button', class: 'tag-wrapper filter'},
+      el('span', {class: 'visually-hidden'}, 'Poista suodatin: '), labels[name](value), icon('fa-xmark', 'fa-regular', 'log-list-tag-remove'));
+
+    button.addEventListener('click', () => {
+      filtersForm.elements[name].value = '';
+      state.page = 1;
+      render();
+      filtersForm.elements[name].focus();
+    });
+
+    return el('li', {}, button);
+  }));
+
+  list.hidden = list.children.length === 0;
+}
+
+// Two rows: the id with the Match and Merge links; cataloger, time, log counts and the status tags
+function renderItem({logs, newest}) {
+  const {correlationId} = newest;
+  const lastLog = logs.find(log => log.correlationId === state.lastSearched.id && log.logItemType === state.lastSearched.logType);
+  const old = newest.time < Date.now() - 7 * dayMs;
+
+  const links = logTypes.map(logType => {
+    const log = logs.find(l => l.logItemType === logType);
+    const column = `log-list-type-${typeNames[logType].toLowerCase()}`;
+
+    // no log of this type: plain text, links have no disabled state (commons link.css)
+    if (!log) {
+      return el('span', {class: `log-list-type-unavailable ${column}`, title: `Tällä ID:llä ei ole ${typeNames[logType]}-lokia`},
+        typeNames[logType], el('span', {class: 'visually-hidden'}, ': ei lokia'));
+    }
+
+    const link = el('a', {class: `link ${column}`, href: `?id=${encodeURIComponent(correlationId)}&logType=${logType}`,
+      'aria-label': `Avaa ${typeNames[logType]}-loki ${correlationId}`}, typeNames[logType]);
+
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      choose(correlationId, logType);
+    });
+
+    return link;
+  });
+
+  const counts = logTypes
+    .map(logType => logs.find(log => log.logItemType === logType))
+    .filter(Boolean)
+    .map(log => el('span', {}, `${typeNames[log.logItemType]} `, el('strong', {}, String(log.logCount))));
+
+  const tags = [
+    old ? el('li', {class: 'search-result-tag', title: 'Loki on yli 7 vrk vanha, joten se saattaa olla turvattu'},
+      icon('fa-lock', 'fa-regular', 'search-result-tag-icon'), 'Yli 7 vrk') : null,
+    lastLog ? el('li', {class: 'search-result-tag log-list-tag-last'},
+      icon('fa-check', 'fa-regular', 'search-result-tag-icon'), `Edellinen haku: ${typeNames[lastLog.logItemType]}`) : null
+  ].filter(Boolean);
+
+  return el('li', {},
+    el('article', {class: `search-result-item log-list-item${lastLog ? ' log-list-item-last' : ''}`},
+      el('div', {class: 'log-list-row'},
+        el('h3', {class: 'search-result-heading log-list-id'}, correlationId),
+        el('div', {class: 'log-list-links'}, ...links)),
+      el('div', {class: 'log-list-row'},
+        el('p', {class: 'search-result-summary log-list-summary'},
+          el('span', {}, newest.cataloger ?? ''), el('span', {}, formatTime(newest.time)), ...counts),
+        tags.length ? el('ul', {class: 'search-result-tags', 'aria-label': 'Tila'}, ...tags) : null)));
+}
+
+// commons pagination (pagination.css): previous / next, the first and last page and two pages on each side of the
+// current one, an ellipsis for the gaps
+function renderPagination(pageCount) {
+  const nav = dialog.querySelector('[data-log-list-pagination]');
+
+  nav.hidden = pageCount <= 1;
+
+  if (pageCount <= 1) {
+    nav.replaceChildren();
     return;
   }
 
-  updatedList.forEach((logItem) => createListItem(logItem));
-  showListSortingOptions();
-  showListDetails();
-  highlightMatches();
-  stopProcess();
+  const {page} = state;
+  const steps = el('div', {class: 'pagination-steps'},
+    page > 1 ? pageLink(page - 1, 'pagination-step', icon('fa-chevron-left', 'fa-light', 'pagination-step-icon'),
+      el('span', {class: 'pagination-step-text'}, 'Edellinen', el('span', {class: 'visually-hidden'}, ' sivu'))) : null,
+    page > 1 && page < pageCount ? el('span', {class: 'pagination-step-separator', 'aria-hidden': 'true'}) : null,
+    page < pageCount ? pageLink(page + 1, 'pagination-step',
+      el('span', {class: 'pagination-step-text'}, 'Seuraava', el('span', {class: 'visually-hidden'}, ' sivu')),
+      icon('fa-chevron-right', 'fa-light', 'pagination-step-icon')) : null);
 
-  function updateToggleButtons() {
-    updateFilterButtons('logTypeToggleContainer', 'logItemType');
-    updateFilterButtons('catalogerToggleContainer', 'cataloger');
+  const numbers = [...new Set([1, pageCount, page - 2, page - 1, page, page + 1, page + 2])]
+    .filter(number => number >= 1 && number <= pageCount)
+    .sort((a, b) => a - b);
+  const pages = el('ol', {class: 'pagination-pages'});
 
-    function updateFilterButtons(containerId, filterProperty) {
-      const currentList = [...document.querySelectorAll(`#${containerId} [id]`)].map((element) => element.id);
-      const updatedList = Array.from(new Set(correlationIdList.map((listItem) => listItem[`${filterProperty}`])));
-
-      // if null is present, change it to 'NULL'
-      if (updatedList.includes(null)) {
-        updatedList.splice(updatedList.indexOf(null), 1, 'NULL');
-      }
-
-      const newItems = updatedList.filter(item => !currentList.includes(item));
-      const oldItems = currentList.filter(item => !updatedList.includes(item));
-
-      // move 'NULL' to be the last list item
-      newItems.sort(item => item === 'NULL' ? 1 : -1);
-
-      // TODO => handle case: if too many items, segmented button cannot be used
-      addNew(newItems);
-      removeOld(oldItems);
-
-      function addNew(newItems) {
-        newItems.forEach(item => {
-          createNewButton(item);
-        });
-
-        function createNewButton(item) {
-          const button = createButton(item);
-
-          const container = document.getElementById(containerId);
-          container.append(button);
-
-          function createButton(item) {
-            const template = document.getElementById('buttonTemplate');
-            const buttonFragment = template.content.cloneNode(true);
-            const button = buttonFragment.getElementById('segmentedSelectButton');
-
-            button.id = item;
-            button.querySelector(`.select-button-text`).innerHTML = item;
-            button.dataset.titleA = `Piilota ${item} listanäkymästä`;
-            button.dataset.titleB = `Näytä  ${item} listanäkymässä`;
-
-            button.title = button.dataset.titleA;
-
-            button.addEventListener('click', () => {
-              toggleShowLogsByFilter(item);
-            });
-
-            return button;
-
-            function toggleShowLogsByFilter(item) {
-              const toggleItemButton = document.querySelector(`#correlationIdListModal #${item}`);
-              toggleFilterButton(toggleItemButton);
-              updateOnChange(new Event('change'));
-            }
-          }
-        }
-      }
-
-      function removeOld(oldItems) {
-        oldItems.forEach(item => {
-          const element = document.getElementById(item);
-          element.parentNode.removeChild(element);
-        });
-      }
-    }
-  }
-
-  function filterAndSortCorrelationIdList() {
-    const filters = [
-      filterListWithLogTypes,
-      filterListWithCatalogers,
-      filterListWithDates,
-      filterListWithSearchString,
-      sortList
-    ];
-
-    return applyFiltersPump(filters, correlationIdList);
-
-    function applyFiltersPump(listEnabledFilters, logList = []) {
-      const [enabledFilter, ...rest] = listEnabledFilters;
-      if (enabledFilter === undefined) {
-        return logList;
-      }
-
-      const updatedList = enabledFilter(logList);
-      return applyFiltersPump(rest, updatedList);
+  numbers.forEach((number, index) => {
+    if (index > 0 && number - numbers[index - 1] > 1) {
+      pages.append(el('li', {class: 'pagination-ellipsis', 'aria-hidden': 'true'}, '…'));
     }
 
-    function filterListWithLogTypes(list) {
-      const logTypeButtons = document.querySelectorAll(`#logTypeToggleContainer [id]`);
+    const link = pageLink(number, 'pagination-page', el('span', {class: 'visually-hidden'}, 'Sivu '), String(number));
 
-      const selectedLogTypes = [];
-
-      logTypeButtons.forEach(button => {
-        if (button.dataset.value === 'true') {
-          selectedLogTypes.push(button.id);
-        }
-      });
-
-      // handle if logItemType is null
-      list.map(logItem => {
-        if (logItem.logItemType === null) {
-          logItem.logItemType = 'NULL';
-        }
-      });
-
-      return list.filter(logItem => selectedLogTypes.includes(logItem.logItemType));
+    if (number === page) {
+      link.setAttribute('aria-current', 'page');
     }
 
-    function filterListWithCatalogers(list) {
-      const catalogerButtons = document.querySelectorAll(`#catalogerToggleContainer [id]`);
-      const selectedCatalogers = [];
+    pages.append(el('li', {}, link));
+  });
 
-      catalogerButtons.forEach(button => {
-        if (button.dataset.value === 'true') {
-          selectedCatalogers.push(button.id);
-        }
-      });
+  nav.replaceChildren(steps, pages);
 
-      // handle if cataloger is null
-      list.map(logItem => {
-        if (logItem.cataloger === null) {
-          logItem.cataloger = 'NULL';
-        }
-      });
+  function pageLink(number, className, ...content) {
+    const link = el('a', {class: className, href: `#sivu-${number}`}, ...content);
 
-      return list.filter(logItem => selectedCatalogers.includes(logItem.cataloger));
-    }
-
-    function filterListWithDates(list) {
-      const startDate = document.getElementById(`dateStartInput`).value;
-      const endDate = document.getElementById(`dateEndInput`).value;
-      if (startDate !== '' && endDate !== '') {
-        return list.filter(logItem => getDate(logItem) >= startDate && getDate(logItem) <= endDate);
-      }
-
-      if (startDate !== '' && endDate === '') {
-        return list.filter(logItem => getDate(logItem) >= startDate);
-      }
-
-      if (startDate === '' && endDate !== '') {
-        return list.filter(logItem => getDate(logItem) <= endDate);
-      }
-
-      return list;
-
-      function getDate(logItem) {
-        return logItem.creationTime.substring(0, 10);
-      }
-    }
-  }
-
-  function filterListWithSearchString(list) {
-    const searchString = document.getElementById(`correlationIdInput`).value;
-
-    return list.filter(logItem => logItem.correlationId.includes(searchString));
-  }
-
-  function sortList(list) {
-    const sortingMethod = document.getElementById(`correlationIdListSorting`).value;
-
-    if (sortingMethod === 'sortById') {
-      return list.sort(compareLogItemsByIdAndType);
-    }
-
-    if (sortingMethod === 'sortByTimeOldestFirst') {
-      return list.sort(compareLogItemsByTime);
-    }
-
-    if (sortingMethod === 'sortByTimeNewestFirst') {
-      return list.sort(compareLogItemsByTime).reverse();
-    }
-
-    return list;
-
-    function compareLogItemsByIdAndType(logItemA, logItemB) {
-      return logItemA.correlationId.localeCompare(logItemB.correlationId) || logItemB.logItemType.localeCompare(logItemA.logItemType);
-    }
-
-    function compareLogItemsByTime(logItemA, logItemB) {
-      return logItemA.creationTime.localeCompare(logItemB.creationTime);
-    }
-
-  }
-}
-
-function showSearchResultsInfo(found, total) {
-  const styledResult = `<span class="styled-result">&nbsp;${found}&nbsp;</span>`;
-  showPlaceholderText(`Näytetään ${styledResult}/${total} ID:tä`);
-}
-
-function createListItem(logItem) {
-  const listItemDiv = createListItemDiv(logItem);
-  const correlationIdList = document.querySelector(`#correlationIdListModal #correlationIdList`);
-  correlationIdList.append(listItemDiv);
-
-  function createListItemDiv({correlationId, logItemType, cataloger, creationTime, logCount}) {
-    const template = document.getElementById('listItemTemplate');
-    const listItemFragment = template.content.cloneNode(true);
-    const listItem = listItemFragment.getElementById('listItem');
-
-    // logItem's correlationId is not unique, so the id for listItem is created using two logItem attributes
-    listItem.id = `${correlationId}:${logItemType}`;
-    listItem.querySelector(`.list-item-id`).textContent = correlationId;
-
-    const logTypeText = `Lokityyppi: ${styleBold(logItemType)}`;
-    const catalogerText = `Luetteloija: ${styleBold(cataloger)}`;
-    const creationTimeText = `Luontiaika: ${styleBold(creationTime.substring(0, 10))} ${styleBold(creationTime.substring(11, 22))}`;
-    const logCountText = `Lokilukumäärä: ${styleBold(logCount)}`;
-
-    const logTypeDiv = createDivWithInnerHtml(logTypeText);
-    const catalogerDiv = createDivWithInnerHtml(catalogerText);
-    const creationTimeDiv = createDivWithInnerHtml(creationTimeText);
-    const logCountDiv = createDivWithInnerHtml(logCountText);
-
-    listItem.querySelector(`.list-item-details`).append(logTypeDiv, catalogerDiv, creationTimeDiv, logCountDiv);
-
-    listItem.addEventListener('click', () => {
-      searchWithSelectedIdAndType(correlationId, logItemType);
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      state.page = number;
+      render();
+      dialog.querySelector('[data-log-list-count]').scrollIntoView({block: 'start'});
+      nav.querySelector('[aria-current="page"]')?.focus();
     });
 
-    const overWeekOld = Date.parse(logItem.creationTime) < Date.now() - 7 * oneDayInMs;
-
-    if (overWeekOld) {
-      const infoIcon = document.createElement('span');
-      infoIcon.classList.add('material-icons');
-      infoIcon.innerHTML = 'lock_clock';
-      infoIcon.title = 'Tämä ID on yli 7 vrk vanha, joten se saattaa olla turvattu';
-      listItem.querySelector(`.list-item-icons`).prepend(infoIcon);
-    }
-
-    return listItem;
-
-    function createDivWithInnerHtml(text) {
-      const divElement = document.createElement('div');
-      divElement.innerHTML = text;
-      return divElement;
-    }
-
-    function searchWithSelectedIdAndType(correlationId, logItemType) {
-      const id = document.querySelector(`#viewer #id`);
-      const logType = document.querySelector(`#viewer #logType`);
-      const sequenceInputField = document.querySelector(`#viewer #sequenceInput`);
-      const sequenceSelect = document.querySelector(`#viewer #sequence`);
-
-      id.value = correlationId;
-      logType.value = logItemType;
-      sequenceInputField.value = '';
-      sequenceSelect.value = '';
-
-      doSearchPress();
-      modalClose();
-    }
-
-    function styleBold(text) {
-      return `<span style="font-weight: bold">${escapeHtml(text)}</span>`;
-    }
+    return link;
   }
 }
 
-function showListSortingOptions() {
-  const selectSorting = document.getElementById(`correlationIdListSorting`);
-  selectSorting.style.visibility = 'visible';
+
+//-----------------------------------------------------------------------------
+// Helpers
+
+function formatTime(time) {
+  if (Number.isNaN(time)) {
+    return '';
+  }
+
+  const date = new Date(time);
+  return `${date.toLocaleDateString('fi-FI')} klo ${date.toLocaleTimeString('fi-FI', {hour: '2-digit', minute: '2-digit'})}`;
 }
 
-function showListDetails() {
-  const listDetailsDivs = document.querySelectorAll(`#correlationIdListModal #correlationIdList .list-item-details`);
-  const showListDetailsValue = document.querySelector(`#correlationIdListModal #toggleListDetails`).dataset.value;
-  listDetailsDivs.forEach((div) => showListDetailsValue === 'true' ? div.style.display = 'flex' : div.style.display = 'none');
+function el(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+  element.append(...children.filter(child => child !== null && child !== undefined));
+  return element;
 }
 
-function highlightMatches() {
-  highlightSearchStringMatches();
-  highlightLastSearchedListItem();
-
-  function highlightSearchStringMatches() {
-    const searchString = document.getElementById(`correlationIdInput`).value;
-
-    if (searchString !== '') {
-      stylePatternMatches(searchString);
-    }
-
-    function stylePatternMatches() {
-      const listItemIdDivs = document.querySelectorAll(`#correlationIdListModal #correlationIdList .list-item-id`);
-
-      // The list is filtered with a literal includes(), so match literally
-      // here too (not as a RegExp), and escape both the id and the input.
-      const styledString = `<span style="background-color:var(--color-green-60)">${escapeHtml(searchString)}</span>`;
-
-      listItemIdDivs.forEach(listItemId => {
-        listItemId.innerHTML = listItemId.textContent.split(searchString).map(escapeHtml).join(styledString);
-      });
-    }
-  }
-
-  function highlightLastSearchedListItem() {
-    const lastSearchedCorrelationId = document.querySelector(`#lastSearchedInfoText span`)?.textContent;
-    const lastSearchedLogType = document.getElementById(`logType`).value;
-    const id = `${lastSearchedCorrelationId}:${lastSearchedLogType}`;
-    const lastSearchedListItem = document.getElementById(id);
-
-    if (!lastSearchedListItem) {
-      return;
-    }
-
-    lastSearchedListItem.classList.add('last-searched');
-
-    addSelectedIcon();
-    updateSearchIcon();
-    addLinkToListItem();
-
-    function addSelectedIcon() {
-      const selectedIcon = document.createElement('span');
-      selectedIcon.classList.add('material-icons', 'selected-list-item-check-icon');
-      selectedIcon.innerHTML = 'check';
-      lastSearchedListItem.querySelector(`.list-item-icons`).append(selectedIcon);
-    }
-
-    function updateSearchIcon() {
-      const searchIcon = document.querySelector(`.last-searched .list-item-icons-search`);
-      searchIcon.innerHTML = 'find_replace';
-      searchIcon.title = 'Hae uudelleen tällä ID:llä';
-    }
-
-    function addLinkToListItem() {
-      const infoTextDiv = document.getElementById('lastSearchedInfoText');
-      const infoTextSpan = document.querySelector(`#lastSearchedInfoText span`);
-
-      infoTextDiv.classList.add('link-active');
-      infoTextSpan.title = 'Siirry listanäkymässä tämän ID:n kohdalle';
-
-      infoTextSpan.addEventListener('click', () => {
-        lastSearchedListItem.scrollIntoView({behavior: 'smooth', block: 'center'});
-        highlightElement(lastSearchedListItem, 'var(--color-green-60)');
-      });
-    }
-  }
-}
-
-function setOrClearErrorMessageAndStyle({clear = false, set = false, text = 'Sorry, something bad happened'}) {
-  const errorMessagePlaceholder = document.getElementById('errorFetchingListPlaceholder');
-  const errorMessage = document.querySelector(`#errorFetchingListPlaceholder .error-message-text`);
-  const filteringButtonsDiv = document.getElementById('filteringButtons');
-  const filteringInputsDiv = document.getElementById('filteringInputs');
-  const searchResultsAndSortingDiv = document.getElementById('searchResultsAndSorting');
-  const correlationIdListDiv = document.getElementById('correlationIdList');
-  const modalBottomDiv = document.getElementById('modalBottomDiv');
-
-  if (set) {
-    errorMessagePlaceholder.style.display = 'flex';
-    errorMessage.innerHTML = text;
-    setDivsDisplayNone(searchResultsAndSortingDiv, correlationIdListDiv, modalBottomDiv);
-    setDivsDisabled(filteringButtonsDiv, filteringInputsDiv);
-  }
-
-  if (clear) {
-    errorMessagePlaceholder.style.display = 'none';
-    errorMessage.innerHTML = '';
-    setDivsDisplayFlex(searchResultsAndSortingDiv, correlationIdListDiv, modalBottomDiv);
-    setDivsEnabled(filteringButtonsDiv, filteringInputsDiv);
-  }
-
-  function setDivsDisplayNone(...elements) {
-    elements.forEach(element => element.style.display = 'none');
-  }
-
-  function setDivsDisabled(...elements) {
-    elements.forEach(element => element.classList.add('disabled-div'));
-  }
-
-  function setDivsDisplayFlex(...elements) {
-    elements.forEach(element => element.style.display = 'flex');
-  }
-
-  function setDivsEnabled(...elements) {
-    elements.forEach(element => element.classList.remove('disabled-div'));
-  }
-}
-
-function showPlaceholderText(text) {
-  const placeholderText = document.getElementById('fetchListPlaceholderText');
-  placeholderText.innerHTML = text;
+// A decorative Font Awesome icon; a new <i> every time, because the Font Awesome kit may replace it with an <svg>
+function icon(name, weight, className) {
+  return el('i', {class: `${weight} ${name} ${className}`, 'aria-hidden': 'true'});
 }
