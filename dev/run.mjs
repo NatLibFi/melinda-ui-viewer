@@ -55,6 +55,16 @@ const catalogers = [...new Set(expandedList.map(i => i.cataloger))];
 
 const stub = http.createServer((req, res) => {
   const [pathname, query = ''] = req.url.split('?');
+  // Turvaa sekvenssi: PUT /logs/<id>?blobSequence=N toggles the protection of that sequence (all without it)
+  // in both the match and the merge logs, so Lataa tiedosto > Turvatut sekvenssit can be tried
+  if (req.method === 'PUT' && /^\/logs\/[^/]+$/u.test(pathname)) {
+    const blobSequence = new URLSearchParams(query).get('blobSequence');
+    [...logs, ...mergeLogs]
+      .filter(l => !blobSequence || String(l.blobSequence) === blobSequence)
+      .forEach(l => {
+        l.protected = !l.protected;
+      });
+  }
   const isMerge = new URLSearchParams(query).get('logItemType') === 'MERGE_LOG';
   const body = pathname === '/logs' ? (isMerge ? mergeLogs : logs) : pathname === '/logs/list' ? (new URLSearchParams(query).get('expanded') === '1' ? expandedList : list) : pathname === '/logs/catalogers' ? catalogers : {status: 'ok'};
   res.writeHead(200, {'content-type': 'application/json'});
