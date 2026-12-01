@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {startTestApp} from './helpers/app.mjs';
+import {makeAuthCookie, startTestApp} from './helpers/app.mjs';
 
 // Default layout (views/layouts/default.hbs): Melinda style and Font Awesome loading
 //
@@ -12,6 +12,7 @@ import {startTestApp} from './helpers/app.mjs';
 //   L3 FONT_AWESOME_LOCATION without a kit links /fontawesome/css/all.css and serves the folder
 //   L4 neither: no Font Awesome and /fontawesome is not served
 //   L5 the commons menu script is loaded
+//   L6 the viewer page has the Header (user menu with logout) and the Site footer, not the old navbar and footer
 
 async function getLogin(baseUrl) {
   const response = await fetch(`${baseUrl}/login`);
@@ -74,5 +75,27 @@ describe('layout without Font Awesome settings', () => {
 
     const css = await fetch(`${app.baseUrl}/fontawesome/css/all.css`);
     assert.equal(css.status, 404);
+  });
+});
+
+describe('viewer page header and footer', () => {
+  let app;
+  before(async () => {
+    app = await startTestApp();
+  });
+  after(() => app.close());
+
+  test('L6: Header and Site footer instead of the old navbar and footer', async () => {
+    const response = await fetch(`${app.baseUrl}/`, {headers: {cookie: makeAuthCookie()}, redirect: 'manual'});
+    assert.equal(response.status, 200);
+    const html = await response.text();
+
+    assert.match(html, /<header class="site-header header-full-width">/);
+    assert.match(html, /<span class="menu-link-text">Test User<\/span>/);
+    assert.match(html, /<a class="menu-link" href="\/auth\/logout">/);
+    assert.match(html, /<footer class="site-footer footer-full-width">/);
+    assert.match(html, /mailto:melinda-posti@helsinki\.fi/);
+    assert.match(html, /class="natlib-identifier inverse"/);
+    assert.doesNotMatch(html, /id="navbar"|class="navbar|class="footer/);
   });
 });

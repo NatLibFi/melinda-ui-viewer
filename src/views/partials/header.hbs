@@ -1,0 +1,83 @@
+{{!-- Header (melinda-ui-commons header.css, menu.css, menu.js), full width: the page uses the whole window.
+  The side padding is the page margin (viewer.css), so the header lines up with the search band and the records.
+  Parameter: username --}}
+<header class="site-header header-full-width">
+  <div class="header-menu-bar">
+    <a class="header-logo" href="/" data-style-only="melinda">
+      <img src={{ shared "/images/logo-melinda-text-horizontal-white-cropped.png" }} alt="Melinda Viewer, etusivu">
+    </a>
+    <a class="header-logo" href="/" data-style-only="kansalliskirjasto">
+      <img class="header-logo-natlib" src={{ shared "/images/logo-natlib-centered-blue-cropped.png" }} alt="Kansalliskirjasto">
+      <span class="header-service-name">Melinda Viewer</span>
+    </a>
+
+    <nav class="header-navigation" aria-label="Päävalikko">
+      <ul class="header-menu-links">
+        <li>
+          <a class="menu-link" href="https://www.kiwi.fi/display/melinda/Ohjeet" target="_blank" rel="noopener noreferrer">
+            <i class="fa-light fa-circle-question menu-link-icon" aria-hidden="true"></i>
+            <span class="menu-link-text">Ohjeet</span>
+            <span class="visually-hidden">(avautuu uuteen välilehteen)</span>
+          </a>
+        </li>
+        <li class="menu-dropdown-container">
+          <button class="menu-link menu-link-dropdown" type="button" aria-expanded="false" aria-controls="headerLanguageMenu" data-menu-toggle>
+            <i class="fa-light fa-globe menu-link-icon" aria-hidden="true"></i>
+            <span class="menu-link-text">Suomeksi</span>
+            <i class="fa-regular fa-chevron-down menu-link-chevron" aria-hidden="true"></i>
+          </button>
+          <ul class="menu-dropdown" id="headerLanguageMenu" hidden>
+            <li><a class="menu-link" href="" lang="fi" aria-current="true"><span class="menu-link-text">Suomeksi</span></a></li>
+          </ul>
+        </li>
+        {{#if username}}
+        <li class="menu-dropdown-container">
+          <button class="menu-link menu-link-dropdown menu-link-outlined" type="button" aria-expanded="false" aria-controls="headerUserMenu" data-menu-toggle>
+            <i class="fa-light fa-user menu-link-icon" aria-hidden="true"></i>
+            <span class="menu-link-text">{{username}}</span>
+            <i class="fa-regular fa-chevron-down menu-link-chevron" aria-hidden="true"></i>
+          </button>
+          <ul class="menu-dropdown" id="headerUserMenu" hidden>
+            <li><a class="menu-link" href="/auth/logout"><span class="menu-link-text">Kirjaudu ulos</span></a></li>
+          </ul>
+        </li>
+        {{/if}}
+      </ul>
+    </nav>
+
+    <ul class="header-mobile-links">
+      <li>
+        <button class="header-icon-button" type="button" aria-label="Valikko" aria-expanded="false" aria-controls="headerMobileMenu" data-menu-toggle data-collapsed-icon="fa-bars" data-expanded-icon="fa-xmark" data-collapsed-label="Valikko" data-expanded-label="Sulje valikko">
+          <i class="fa-light fa-bars" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <nav class="mobile-menu" id="headerMobileMenu" aria-label="Valikko" hidden>
+    <div class="mobile-menu-quick-links">
+      <h2 class="mobile-menu-quick-links-title">Pikalinkit</h2>
+      <ul>
+        <li>
+          <a class="mobile-menu-quick-link" href="https://www.kiwi.fi/display/melinda/Ohjeet" target="_blank" rel="noopener noreferrer">
+            Ohjeet <span class="visually-hidden">(avautuu uuteen välilehteen)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <ul class="mobile-menu-links">
+      <li>
+        <div class="mobile-menu-item">
+          <a class="mobile-menu-link" href="" lang="fi" aria-current="true">Suomeksi</a>
+        </div>
+      </li>
+      {{#if username}}
+      <li>
+        <div class="mobile-menu-item">
+          <a class="mobile-menu-link" href="/auth/logout">Kirjaudu ulos ({{username}})</a>
+        </div>
+      </li>
+      {{/if}}
+    </ul>
+  </nav>
+</header>

@@ -20,3 +20,26 @@
   font-family: var(--font-family-mono);
   cursor: text;
 }
+
+/* ---------------------------------------------------------------------------- */
+/* ---Page scroll container---*/
+
+/* #bodywrapper (.viewport-full, 100vh) scrolls the page. Positioned, so that absolutely  */
+/* positioned content inside it (.visually-hidden texts of the footer links) stays inside */
+/* it and does not make the window scroll too (white area after the footer)               */
+#bodywrapper {
+  position: relative;
+}
+
+/* ---------------------------------------------------------------------------- */
+/* ---Header and Site footer---*/
+
+/* Full width header and footer (.header-full-width, .footer-full-width) with the page margin */
+/* on the sides, so the logos line up with the search band, the actions and the records       */
+.site-header.header-full-width {
+  --header-padding-inline: var(--layout-page-margin);
+}
+
+.site-footer.footer-full-width {
+  --footer-padding-inline: var(--layout-page-margin);
+}
