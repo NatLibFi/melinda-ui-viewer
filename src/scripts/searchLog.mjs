@@ -15,7 +15,7 @@ import {setMatchFilterLogs} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
-import {setRecordCard} from '/shared/scripts/recordCard.js';
+import {setRecordCard, setRecordCardNote} from '/shared/scripts/recordCard.js';
 import {startProcess, stopProcess} from '/shared/scripts/progressbar.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
 import {eventHandled} from '/shared/scripts/uiUtils.js';
@@ -469,9 +469,16 @@ function formatMatchReport(matchReportObject) {
   return matchReport;
 }
 
-// Title and record info (note) of a record card. A note (HTML built here) is shown open, false removes it
+// Title and record info (note) of a record card. false removes the note. A note (HTML built here) keeps the
+// open or closed state the user chose for the card's previous note, so browsing the sequences does not reopen it;
+// the first note of a card is shown open.
 function setRecordTopInfo(record, title, note = false) {
-  setRecordCard(document.querySelector(`#viewer #${record}`), {title, note});
+  const card = document.querySelector(`#viewer #${record}`);
+  const noteElement = card?.querySelector('.record-card-note');
+  const open = noteElement?.hasChildNodes() ? !noteElement.hidden : true;
+
+  setRecordCard(card, {title});
+  setRecordCardNote(card, note, {open});
 }
 
 // A missing record shows the "Ei tietuetta" text of the card
