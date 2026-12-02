@@ -12,6 +12,11 @@
   padding-block: var(--spacing-32);   /* the side margin comes from .layout-container */
 }
 
+/* The filter row under the form has space of its own: less band below it */
+#viewer .search-band:has(.search-filter:not([hidden])) {
+  padding-bottom: var(--spacing-16);
+}
+
 /* The idle progress bar strip above the band gets the band colour */
 #progressbar {
   --progress-bar-idle-color: var(--style-color-primary-20);
@@ -193,7 +198,10 @@
   font-size: var(--font-size-label-small);
 }
 
+/* border-box: the tag (2 px borders) is as tall as the row, so a chosen filter does not change the band height */
 #viewer .search-filter-tag {
+  box-sizing: border-box;
+  min-height: var(--spacing-32);
   gap: var(--spacing-8);
   background-color: var(--style-color-background);
   cursor: default;
