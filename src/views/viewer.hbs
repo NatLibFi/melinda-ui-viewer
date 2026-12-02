@@ -5,8 +5,8 @@
 <div id="bodywrapper" class="viewport-full flex-column">
 
   <!-- ------------------------------------------------------------------------ -->
-  <!-- Navigation bar -->
-  {{> sharedPartials/navbar }}
+  <!-- Header -->
+  {{> localPartials/header username=username }}
 
   <!-- ------------------------------------------------------------------------ -->
   <!-- Progress bar -->
@@ -20,19 +20,16 @@
     <!-- Viewer tab -->
     <div id="viewer">
 
-      <!-- Viewer Toolbar -->
+      <!-- Search band: the search form -->
+      {{> localPartials/searchBand}}
+
+      <!-- Log actions: commons toolbar with dropdowns (download, upload, log info, remove) -->
       {{> localPartials/toolbar}}
 
-      <!-- Dialog popup for removing logs -->
-      {{> localPartials/dialogLogRemove}}
+      <!-- Records: commons Record cards (three in the merge log view, two in the match log view) -->
+      {{> localPartials/recordCards }}
 
-      <!-- Dialog popup for uploading files -->
-      {{> localPartials/dialogFileUpload}}
-
-      <!-- Two panels for viewing log and records -->
-      {{> localPartials/panelLogRecord }}
-
-      <!-- Modal for browsing and selecting a correlation id (log) from a list -->
+      <!-- Log list dialog: choose a log from the correlation id list (Valitse listasta) -->
       {{> localPartials/modalLogsList }}
 
       <!-- For displaying info messages and errors to user -->
@@ -43,7 +40,7 @@
   </div>
 
   <!-- ------------------------------------------------------------------------ -->
-  <!-- Footer -->
-  {{> sharedPartials/footer }}
+  <!-- Site footer -->
+  {{> localPartials/footer }}
 
 </div>

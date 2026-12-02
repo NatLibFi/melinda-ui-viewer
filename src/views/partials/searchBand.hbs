@@ -1,0 +1,194 @@
+<!-- [Viewer search band (searchBand.hbs)] -->
+<!-- Full-width band with the search form centred. The page title is visible to screen readers only. -->
+
+<section class="layout-section layout-full-width search-band">
+  <div class="layout-container">
+    <h1 class="visually-hidden">Lokien katselu</h1>
+
+    <div id="viewerTools">
+
+      <form class="search-form" onsubmit="return doSearchPress(event)">
+
+        <div class="form-field-container select search-log-type">
+          <div class="label-wrapper"><label for="logType">Lokityyppi</label></div>
+          <div class="input-wrapper">
+            <select id="logType">
+              <option value="MERGE_LOG">Merge</option>
+              <option value="MATCH_LOG">Match</option>
+              <option value="EMPTY_LOG" hidden></option>
+            </select>
+            <span aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="form-field-container search-id">
+          <div class="label-wrapper">
+            <label for="id">ID (correlation id)</label>
+            <button id="viewCorrelationIdsButton" type="button" class="link icon-link link-button"
+              onclick="return openCorrelationIdListModal(event)">
+              <i class="fa-light fa-list icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Valitse listasta</span>
+            </button>
+          </div>
+          <div class="input-wrapper">
+            <input id="id" placeholder="00000000-0000-0000-0000-000000000000" spellcheck="false"
+              autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Log filter (matchFilter.mjs): limits Sekvenssi to some of the logs; the fieldsets of the type of the logs shown -->
+        <div id="matchFilter" class="search-filter">
+          <div class="search-filter-row">
+            <button id="matchFilterButton" type="button" class="link icon-link link-button"
+              aria-expanded="false" aria-controls="matchFilterPanel" disabled>
+              <i class="fa-light fa-filter icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Suodata sekvenssejä</span>
+            </button>
+            <span id="matchFilterTags" class="search-filter-tags"></span>
+            <p id="matchFilterSummary" class="search-filter-summary" aria-live="polite"></p>
+          </div>
+          <div id="matchFilterPanel" class="search-filter-panel" hidden>
+            <fieldset data-log-type="MATCH_LOG">
+              <legend>Näytä sekvenssit</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-all" value="" data-count="all" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki sekvenssit <span class="search-filter-count" data-count="all"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-noMatch">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-noMatch" value="noMatch" data-count="noMatch">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Ei vastaavaa Melinda-tietuetta <span class="search-filter-count" data-count="noMatch"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-incoming">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-incoming" value="incoming" data-count="incoming">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Sisääntuleva <span class="search-filter-count" data-count="incoming"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-noMerge">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-noMerge" value="noMerge" data-count="noMerge">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Ei yhdistetä <span class="search-filter-count" data-count="noMerge"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-melinda">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-melinda" value="melinda" data-count="melinda">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Melinda-tietue <span class="search-filter-count" data-count="melinda"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset data-log-type="MATCH_LOG">
+              <legend>Osumien määrä</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilterMultiple-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterMultiple" id="matchFilterMultiple-all" value="" data-count="multipleAll" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki <span class="search-filter-count" data-count="multipleAll"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilterMultiple-multiple">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterMultiple" id="matchFilterMultiple-multiple" value="multiple" data-count="multiple">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Useita osumia <span class="search-filter-count" data-count="multiple"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset data-log-type="MERGE_LOG" hidden>
+              <legend>Suositaan</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-all" value="" data-count="preferredAll" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki <span class="search-filter-count" data-count="preferredAll"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-incoming">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-incoming" value="incoming" data-count="preferredIncoming">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Sisääntuleva tietue <span class="search-filter-count" data-count="preferredIncoming"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-melinda">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-melinda" value="melinda" data-count="preferredMelinda">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Melinda-tietue <span class="search-filter-count" data-count="preferredMelinda"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="form-field-container search-sequence">
+          <div class="label-wrapper"><label for="sequenceInput">Sekvenssi</label></div>
+          <div class="sequence-stepper">
+            <button id="previousSequence" type="button" aria-label="Edellinen sekvenssi"
+              onclick="return selectPrevious(event)" disabled><i class="fa-light fa-chevron-left" aria-hidden="true"></i></button>
+            <div class="input-wrapper">
+              <select id="sequence" aria-label="Sekvenssi" onchange="return loadLog(event)"></select>
+              <input id="sequenceInput" placeholder="000" maxlength="3" inputmode="numeric" autocomplete="off">
+            </div>
+            <button id="nextSequence" type="button" aria-label="Seuraava sekvenssi"
+              onclick="return selectNext(event)" disabled><i class="fa-light fa-chevron-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+
+        <div class="search-buttons">
+          <button type="submit" class="icon-on-left"><i class="fa-light fa-magnifying-glass" aria-hidden="true"></i>Hae</button>
+          <button id="clearLogs" type="button" class="alternate-blue" onclick="return clearLogView(event)"
+            disabled>Tyhjennä</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</section>

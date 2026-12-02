@@ -1,207 +1,125 @@
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
-/* Viewer toolbars -------------------------------------------------------------*/
+/* Viewer log actions (toolbar.hbs): commons toolbar, compact -------------------*/
 /* ---------------------------------------------------------------------------- */
 /* ---------------------------------------------------------------------------- */
 
-.tools {
-  flex-wrap: wrap;
-  flex-shrink: 2;
+/* A line under the actions, as under the search band */
+#viewer .log-toolbar .toolbar-actions {
+  border-bottom: 1px solid var(--style-color-neutral-40);
 }
 
-.tools-wrapper {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
+/* Dropdown content: centred, one column, 16 px apart */
+#viewer .log-toolbar .dropdown-action {
+  gap: var(--spacing-16);
 }
 
-@media screen and (max-width: 1420px) {
-  #viewer .tools {
-    row-gap: 10px;
-  }
-
-  #viewerTools>div:first-child {
-    flex-basis: 100%;
-  }
-}
-
-@media screen and (max-width: 750px) {
-  #viewer .tools {
-    flex-direction: column;
-    row-gap: 10px;
-  }
-
-  #viewer .tools .toolbar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    row-gap: 20px;
-  }
-}
-
-.input>label,
-.select>label,
-.sequence-container>label {
-  color: var(--color-melinda-green-custom);
-  font-family: var(--font-family-label);
-  font-size: var(--font-size-label-medium);
+#viewer .log-toolbar .dropdown-text {
+  max-width: 70ch;
+  margin: 0;
   text-align: center;
 }
 
-.input>input {
-  border: 0;
-  border-bottom: 1pt solid grey;
-  outline: none;
-  font-family: var(--font-family-input);
-  font-size: var(--font-size-input-medium);
+#viewer .log-toolbar ul.dropdown-text {
+  text-align: start;
 }
 
-.select>select {
-  border: 0;
-  border-bottom: 1pt solid grey;
-  outline: none;
-  font-family: var(--font-family-content);
-  font-size: var(--font-size-content-medium);
-}
-
-.toolbar button:not(.dialog-cancel-button, .inverse) {
-  margin-left: 5px;
-  margin-right: 5px;
-  color: var(--color-blue-100);
-  background-color: transparent;
-  border-color: transparent;
-}
-
-.toolbar button.inverse {
-  margin-left: 5px;
-  margin-right: 5px;
-}
-
-.toolbar button:hover,
-.tools button.search-button:hover {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
-}
-
-.toolbar button:active,
-.tools button.search-button:active,
-.tools button#exit:active {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
-}
-
-.toolbar button:disabled,
-.tools button.search-button:disabled {
-  color: var(--color-grey-100);
-  background-color: transparent;
-  border-color: transparent;
-}
-
-.uuidInput {
-  width: 37ch;
-}
-
-.tools #logType {
-  text-align: end;
-  margin-right: 1ch;
-  height: 24px;
-}
-
-.id-input {
+/* Lataa tiedosto: what to download, a radio group left aligned in the centred column */
+#viewer .log-toolbar .export-scope {
   display: flex;
-  align-items: flex-end;
-  font-family: var(--font-family-mono) !important;
+  flex-direction: column;
+  gap: var(--spacing-8);
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  & legend {
+    padding: 0;
+    margin-bottom: var(--spacing-8);
+    color: var(--style-color-primary);
+    font-family: var(--font-family-label);
+    font-size: var(--font-size-label-medium);
+    font-weight: var(--font-weight-label);
+  }
 }
 
-/* Sequence container */
-
-.tools .sequence-container {
-  margin-right: 0.5em;
-  margin-left: 0.5em;
-  min-width: 105px;
-}
-
-.sequence-container label {
+#viewer .log-toolbar .export-scope-options {
   display: flex;
-  justify-content: center;
-  margin: 0px;
+  flex-direction: column;
+  gap: var(--spacing-8);
 }
 
-.sequence-container .sequence-select {
-  justify-content: flex-end;
+#viewer .log-toolbar .export-scope-hint {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--style-color-primary);
+  font-size: var(--font-size-label-small);
 }
 
-.sequence-container #sequence {
-  display: none;
-  width: 6ch;
-  text-align: end;
-  margin-left: 2px;
-  margin-right: 2px;
+/* Avaa tiedosto: the label above, then Selaa, the selected file name and Poista valinta on one row */
+#viewer .log-toolbar .file-input {
+  flex-basis: auto;
+  max-width: 100%;
+
+  & .label-wrapper {
+    justify-content: center;
+  }
 }
 
-.sequence-container #sequenceInput {
-  width: 6ch;
-  text-align: end;
-  margin-left: 1px;
-  margin-right: 3px;
-}
-
-.sequence-container .navigate-button {
-  padding: 0px !important;
-  margin: 0px !important;
-  max-height: 24px;
-}
-
-/* Adding some color to make the search button pop in toolbar */
-.tools button.search-button {
-  color: var(--color-primary-white);
-  background-color: var(--color-melinda-lightblue-custom);
-  border-color: var(--color-melinda-lightblue-custom);
-  margin-left: 0.5em;
-  margin-right: 0.5em;
-}
-
-.tools button.search-button:disabled {
-  color: var(--color-grey-100);
-  background-color: var(--color-grey-60);
-  border-color: transparent;
-}
-
-
-/* Viewer reader mode styles */
-/* ---------------------------------------------------------------------------- */
-
-.tools .read-mode {
+#viewer .log-toolbar .file-input-row {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8) var(--spacing-16);
+  max-width: 100%;
+
+  /* One line with an ellipsis, the full name is in title */
+  & .file-name {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  & .file-name.file-selected {
+    font-family: var(--font-family-mono);
+  }
 }
 
-.tools .read-mode-info {
+/* A pinned dropdown is part of the page: space between it and the records */
+#viewer .log-toolbar .toolbar-dropdown.pin {
+  margin-bottom: var(--spacing-24);
+}
+
+/* Lokin lisätiedot: the two columns are grouped in the middle */
+#viewer .records-info .info-panel-content {
   display: flex;
-  padding-left: 15px;
-  padding-right: 15px;
-  color: grey;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--spacing-64);
+  width: 100%;
 }
 
-.tools .read-mode span {
-  color: grey;
-}
+#viewer .info-panel-content .panel-content-col {
+  display: flex;
+  min-width: 0;
 
-.tools button#exit {
-  color: var(--color-primary-white);
-  background-color: var(--color-melinda-lightblue-custom);
-  border-color: var(--color-melinda-lightblue-custom);
-  margin-left: 5px;
-  margin-right: 5px;
-}
+  li {
+    margin-bottom: var(--spacing-4);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-list-small);
+    font-weight: var(--font-weight-content);
+    line-height: var(--font-line-height-list-medium);
+  }
 
-.tools button#exit:hover {
-  color: var(--color-primary-white);
-  background-color: var(--color-blue-100);
-  border-color: var(--color-blue-100);
+  li > b,
+  li > i {
+    font-family: var(--font-family-list);
+  }
+
+  li > ul > li {
+    margin-bottom: var(--spacing-2);
+  }
 }

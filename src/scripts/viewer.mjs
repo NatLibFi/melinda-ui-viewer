@@ -6,11 +6,13 @@
 /* Local imports */
 import {checkFile} from '/scripts/fileHandling.mjs';
 import {doIndexedDbCheck} from '/scripts/indexedDB.mjs';
-import {unselectDateButtons} from '/scripts/searchModal.mjs';
+import '/scripts/searchModal.mjs';
+import {initMatchFilter} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {disableElement} from '/shared/scripts/elements.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
+import {addToolbarEventListeners} from '/shared/scripts/toolbar.js';
 import {eventHandled, ignore} from '/shared/scripts/uiUtils.js';
 
 /* Local globals defined in Viewer app */
@@ -26,9 +28,10 @@ window.initialize = function () {
   const select = document.querySelector(`#viewer #sequence`);
   select.innerHTML = '';
   disableElement(select);
+  addToolbarEventListeners();
+  initMatchFilter();
   parseUrlParameters();
   doIndexedDbCheck();
-  addSearchModalEventListeners();
   addFileDialogEventListeners();
 
   function parseUrlParameters() {
@@ -58,35 +61,7 @@ window.initialize = function () {
     }
   }
 
-  // event listeners for some elements for the correlation id list modal
-  function addSearchModalEventListeners() {
-    const modal = document.querySelector(`#correlationIdListModal`);
-    const modalContent = document.querySelector(`#correlationIdListModal #correlationIdListModalContent`);
-    const dateStartInput = document.querySelector(`#correlationIdListModal #dateStartInput`);
-    const dateEndInput = document.querySelector(`#correlationIdListModal #dateEndInput`);
-    const scrollToTopButton = document.querySelector(`#correlationIdListModal #scrollToTopButton`);
-
-    dateStartInput.addEventListener('click', event => {
-      event.stopPropagation();
-      unselectDateButtons();
-    });
-
-    dateEndInput.addEventListener('click', event => {
-      event.stopPropagation();
-      unselectDateButtons();
-    });
-
-    modal.addEventListener('scroll', event => {
-      eventHandled(event);
-      scrollToTopButton.style.display = modal.scrollTop > 100 ? 'block' : 'none';
-    });
-
-    modalContent.addEventListener('click', event => {
-      ignore(event);
-    });
-  }
-
-  // event listeners for some elements in the dialog for file upload
+  // event listeners for the file selection in the Avaa tiedosto dropdown
   function addFileDialogEventListeners() {
     const fileInput = document.getElementById('fileUpload');
     const fileNameDiv = document.getElementById('selectedFileName');
@@ -98,9 +73,11 @@ window.initialize = function () {
       const file = fileInput.files[0];
       checkFile(file);
 
-      file
-        ? (fileNameDiv.innerHTML = file.name, fileNameDiv.classList.add('file-selected'), clearFileSelectButton.style.display = 'flex')
-        : (fileNameDiv.innerHTML = 'Ei valittua tiedostoa', fileNameDiv.classList.remove('file-selected'), clearFileSelectButton.style.display = 'none');
+      // A long name (<correlation id>_<sequence>_<log type>.json) stays on one line: the full name is in title
+      fileNameDiv.textContent = file ? file.name : 'Ei valittua tiedostoa';
+      fileNameDiv.title = file ? file.name : '';
+      fileNameDiv.classList.toggle('file-selected', Boolean(file));
+      clearFileSelectButton.hidden = !file;
 
     });
 

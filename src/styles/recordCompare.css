@@ -1,0 +1,204 @@
+/* ---------------------------------------------------------------------------- */
+/* Match compare mode (scripts/recordCompare.mjs)                               */
+/* ---------------------------------------------------------------------------- */
+/*                                                                              */
+/* In the match log view the incoming record (#record1) and the matching        */
+/* Melinda record (#record4) are shown side by side with the fields aligned.    */
+/* The panel is a grid with two columns. Each column, its card and the record   */
+/* use the rows of the panel (subgrid): row 1 header, row 2 note, then one row  */
+/* per field pair. recordCompare.mjs sets how many rows the column spans.       */
+/*                                                                              */
+/*   Changed field      yellow background, the differing parts marked          */
+/*   Only incoming      green background, gap in the Melinda record            */
+/*   Only Melinda       blue background, gap in the incoming record            */
+/*   Marks              green (incoming) and blue (Melinda)                     */
+/*   Noise              001, 003, 005 and CAT, LOW, SID, 884 dimmed             */
+/* ---------------------------------------------------------------------------- */
+
+#viewer .match-compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8) var(--spacing-24);
+  margin: var(--spacing-8) 0;
+  padding-inline: var(--layout-page-margin);
+  font-family: var(--font-family-content);
+  font-size: var(--font-size-content-small);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .match-compare-count {
+    display: inline-block;
+    min-width: var(--spacing-24);
+    margin-right: var(--spacing-4);
+    padding: 0 var(--spacing-6);
+    border-radius: 10px;
+    background-color: var(--style-color-neutral-20);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .match-compare-count-changed {
+    background-color: var(--style-color-warning-40);
+  }
+
+  .match-compare-count-incoming {
+    background-color: var(--style-color-success-40);
+  }
+
+  .match-compare-count-melinda {
+    background-color: var(--style-color-primary-40);
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-6);
+    cursor: pointer;
+  }
+}
+
+@media screen and (min-width: 700px) {
+  #viewer .record-merge-panel.match-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    /* The field rows are rows of this grid (subgrid): no gap between them */
+    row-gap: 0;
+
+    /* !important: searchLog.mjs shows the column with an inline display: block.
+       Columns it hides (inline display: none) stay hidden. */
+    .col:not([style*="display: none"]) {
+      display: grid !important;
+      grid-template-rows: subgrid;
+      min-width: 0;
+    }
+
+    .col > .record-card {
+      display: grid;
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+    }
+
+    .record-card-header {
+      grid-row: 1;
+    }
+
+    .record-card-note {
+      grid-row: 2;
+    }
+
+    /* One column of the card width, so long rows wrap instead of widening the record */
+    .record-card-content {
+      display: grid;
+      grid-row: 3 / -1;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .marc-record {
+      display: grid;
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+    }
+  }
+}
+
+#viewer .record-merge-panel.match-compare .marc-record {
+  .match-compare-changed {
+    background-color: var(--style-color-warning-20);
+  }
+
+  .match-compare-incoming:not(.match-compare-gap) {
+    background-color: var(--style-color-success-20);
+  }
+
+  .match-compare-melinda:not(.match-compare-gap) {
+    background-color: var(--style-color-primary-20);
+  }
+
+  .match-compare-gap {
+    min-height: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--style-color-neutral-20) 6px 8px);
+  }
+
+  /* Dimmed. A gap row keeps its stripes, as opposite any other field */
+  .match-compare-noise:not(.match-compare-gap) {
+    background: none;
+    opacity: 0.55;
+  }
+
+  .match-compare-mark-incoming {
+    border-radius: 2px;
+    background-color: var(--style-color-success-60);
+  }
+
+  .match-compare-mark-melinda {
+    border-radius: 2px;
+    background-color: var(--style-color-primary-60);
+  }
+
+  .match-compare-changed-incoming {
+    border-radius: 2px;
+    background-color: var(--style-color-success-20);
+  }
+
+  .match-compare-changed-melinda {
+    border-radius: 2px;
+    background-color: var(--style-color-primary-20);
+  }
+}
+
+/* Filters of the bar. A hidden row leaves an empty grid row of no height */
+#viewer .record-merge-panel.match-compare-only-differences .marc-record :is(.match-compare-same, .match-compare-noise),
+#viewer .record-merge-panel.match-compare-hide-identifier .marc-record .match-compare-noise-identifier,
+#viewer .record-merge-panel.match-compare-hide-internal .marc-record .match-compare-noise-internal {
+  display: none;
+}
+
+/* Narrow screens: the records one after the other, no gaps. One column, so the grid rows */
+/* recordCompare.mjs sets on the columns are not used                                      */
+@media screen and (max-width: 699px) {
+  #viewer .record-merge-panel.match-compare {
+    .col {
+      grid-row: auto !important;
+    }
+
+    .match-compare-gap {
+      display: none;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------- */
+/* Merge log view (scripts/mergeHighlight.mjs): fields that came from the       */
+/* incoming record into the merged record, not in the Melinda record. Same      */
+/* green family as "only in the incoming record" in the match compare mode,     */
+/* one step stronger: a row background and a bar on the left, like a diff.      */
+
+#viewer .merge-highlight-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-8);
+  margin: var(--spacing-8) 0;
+  padding-inline: var(--layout-page-margin);
+  font-family: var(--font-family-content);
+  font-size: var(--font-size-content-small);
+}
+
+#viewer .merge-highlight-swatch {
+  width: 1em;
+  height: 1em;
+  border-left: 4px solid var(--style-color-success-80);
+  background-color: var(--style-color-success-40);
+}
+
+#viewer .record-merge-panel .marc-record .row.merge-from-incoming {
+  background-color: var(--style-color-success-40);
+  box-shadow: inset 4px 0 0 var(--style-color-success-80);
+}

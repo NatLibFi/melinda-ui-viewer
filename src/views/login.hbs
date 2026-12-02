@@ -1,0 +1,188 @@
+{{!-- Login page (#7), from the Login page template of melinda-ui-design (/templates/loginpage): the Header and Site
+  footer of the viewer, and a layout section with a panel (panel.css, .panels-full-width) in 8 columns that has two
+  tabs: the login form (loginform.css) and the instructions (typography, accordions and icon links).
+  The texts are those of the old commons loginpage.hbs. scripts/login.mjs: tabs, accordions, password visibility and
+  the login itself. --}}
+
+{{#*inline "loginAccordion"}}
+<div class="accordion">
+  <h3 class="accordion-title">
+    <button type="button" id="{{id}}" class="accordion-heading" aria-expanded="false" aria-controls="{{id}}-content">
+      <span class="accordion-heading-icon" aria-hidden="true"><span></span></span>
+      <span class="accordion-heading-text">{{title}}</span>
+    </button>
+  </h3>
+  <div id="{{id}}-content" class="accordion-content" role="region" aria-labelledby="{{id}}">
+    <div class="page-text">
+{{> @partial-block }}
+    </div>
+  </div>
+</div>
+{{/inline}}
+
+{{#*inline "loginWikiLink"}}
+<p class="body-m"><a class="link icon-link link-external" href="{{href}}" target="_blank" rel="noopener noreferrer"><i class="fa-light fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">{{text}}<span class="visually-hidden"> (avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></p>
+{{/inline}}
+
+<div id="bodywrapper" class="viewport-full flex-column">
+
+  {{> localPartials/header }}
+
+  <div id="progressbar" class="progress-bar-inactive"></div>
+
+  <main id="root">
+
+    <section class="layout-section" aria-label="Kirjautuminen">
+      <div class="layout-container">
+        <div class="layout-grid">
+
+          <div class="panels panels-full-width layout-span-8 layout-span-centred">
+            <div class="panel-container">
+
+              <div class="panel-action-wrapper" role="tablist" aria-label="Kirjautuminen ja ohjeet">
+                <div id="panelTabFillForm" class="panel-tab current-tab" role="tab" tabindex="0" aria-selected="true" aria-controls="panelContentForm">Kirjaudu sisään</div>
+                <div id="panelTabReadInstructions" class="panel-tab" role="tab" tabindex="0" aria-selected="false" aria-controls="panelContentInstructions">Lue ohjeet</div>
+              </div>
+
+              <div class="panel-main-wrapper">
+
+                <h1 class="panel-header">Kirjautuminen Melinda-sovellukseen</h1>
+
+                <!-- Panel content: the login form (Login form template, loginform.css) -->
+                <div id="panelContentForm" class="panel-content" role="tabpanel" aria-labelledby="panelTabFillForm">
+
+                  <form id="loginForm">
+
+                    <div class="form-container">
+
+                      <div class="form-header">
+                        Käytä Melinda-tunnustasi
+                      </div>
+
+                      <div class="form-content">
+
+                        <div class="form-content-section direction-row">
+                          <div id="usernameFormField" class="form-field-container full-width">
+                            <div class="label-wrapper">
+                              <label for="loginUsername">Käyttäjätunnus</label>
+                            </div>
+                            <div class="input-wrapper">
+                              <i class="fa-light fa-user" aria-hidden="true"></i>
+                              <input id="loginUsername" name="loginUsername" type="text" form="loginForm"
+                                placeholder="Syötä Melinda-tunnus" required="true" spellcheck="false" autocomplete="username">
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="form-content-section direction-row">
+                          <div id="passwordFormField" class="form-field-container full-width">
+                            <div class="label-wrapper">
+                              <label for="loginPassword">Salasana</label>
+                            </div>
+                            <div class="input-wrapper">
+                              <i class="fa-light fa-lock" aria-hidden="true"></i>
+                              <input id="loginPassword" name="loginPassword" type="password" form="loginForm"
+                                placeholder="Syötä salasana" required="true" spellcheck="false" autocomplete="current-password">
+                              <button id="passwordVisibilityButton" type="button" class="icon-only" aria-label="Näytä salasana">
+                                <span id="visibilityIcon" aria-hidden="true"></span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="form-content-section direction-column">
+                          <div id="acceptTermsFormField" class="form-field-container checkbox full-width">
+                            <div class="label-wrapper">
+                              <label for="acceptTerms">
+                                <div class="input-wrapper">
+                                  <input id="acceptTerms" name="acceptTerms" type="checkbox" form="loginForm">
+                                  <span aria-hidden="true"></span>
+                                </div>
+                                <div class="outer-link">
+                                  Hyväksyn
+                                  <a class="link-inline link-external" href="https://www.kiwi.fi/pages/viewpage.action?pageId=148177248" target="_blank"
+                                    rel="noopener noreferrer">tietosuojaselosteen<span class="visually-hidden"> (avautuu uuteen välilehteen)</span>
+                                    <i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></a>
+                                  ja evästeiden käytön. Henkilötietojen käsittelystä ja evästeistä tietoa Lue ohjeet -välilehdellä.
+                                </div>
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <div class="form-footer">
+                        <button type="submit" id="submitLogin" form="loginForm">
+                          Kirjaudu
+                        </button>
+                      </div>
+
+                    </div>
+
+                  </form>
+
+                </div>
+
+                <!-- Panel content: instructions, if help is needed with the login -->
+                <div id="panelContentInstructions" class="panel-content" role="tabpanel" aria-labelledby="panelTabReadInstructions" style="display: none">
+
+                  <div class="page-text">
+                    <p class="body-l">Täältä löydät yhteystietojemme lisäksi vastauksia yleisimpiin kysymyksiin.</p>
+                  </div>
+
+                  {{#> loginAccordion id="needInfoAboutApplicationAccordion" title="Tietoa Melinda-sovelluksista"}}
+                    <p class="body-m">Melinda-sovellukset ovat työkaluja aineiston kuvailijoille. Sovelluksia käytetään apuna esimerkiksi silloin, kun translitteroidaan tietueita tai muunnetaan tietueita aineistotyypistä toiseen.</p>
+                    <p class="body-m">Melinda-sovelluksia hyödynnetään Melindan kuvailuympäristössä. Työkalujen perimmäinen tarkoitus on helpottaa kuvailijoiden työtä ja nopeuttaa tietueiden käsittelyä.</p>
+                    {{> loginWikiLink href="https://www.kiwi.fi/x/JoHyEw" text="Lue lisää Melinda-sovelluksista Melinda-wikistä"}}
+                  {{/loginAccordion}}
+
+                  {{#> loginAccordion id="needInfoAboutAccountAccordion" title="Tietoa Melinda-tunnuksesta"}}
+                    <p class="body-m">Melinda-tunnus koostuu käyttäjätunnuksesta ja salasanasta. Melinda-tunnuksella kirjaudutaan sisään Melinda-sovelluksiin ja Alephin kuvailukäyttöliittymään.</p>
+                    <p class="body-m">Pyydä oman organisaatiosi pääkäyttäjää luomaan uusi Melinda-tunnus, jos käytössäsi ei vielä ole omaa henkilökohtaista tunnusta Melinda-sovelluksiin.</p>
+                    {{> loginWikiLink href="https://www.kiwi.fi/x/woBoDQ" text="Lue lisää Melinda-tunnuksen hakemisesta Melinda-wikistä"}}
+                  {{/loginAccordion}}
+
+                  {{#> loginAccordion id="needInfoAboutCookiesAccordion" title="Tietosuoja ja evästeet"}}
+                    <p class="body-m">Melinda-sovelluksen käyttäminen edellyttää tietosuojailmoituksen ja evästeiden käytön hyväksymistä.</p>
+                    <p class="body-m">Tietosuojailmoituksessa kerrotaan, miten rekisterinpitäjä käsittelee tietojasi. Melindan asiantuntijoille suunnatuista verkkokäyttöliittymistä on laadittu tietosuojailmoitus. Kuvailutietojen sisältämistä henkilötiedoista on erillinen tietosuojailmoitus. Tutustu tietosuojailmoituksiin huolellisesti.</p>
+                    <p class="body-m">Kun kirjaudut sisään Melinda-sovellukseen, selain tallentaa laitteellesi evästetiedoston. Käytämme vain toiminnallisia evästeitä, joiden avulla Melinda-sovellukset toimivat oikein. Sen vuoksi evästeiden käytön hyväksyminen on välttämätöntä. Kun kirjaudut ulos Melinda-sovelluksesta, sovelluksen käyttämät evästeet ja muut väliaikaiset tiedostot poistetaan.</p>
+                    {{> loginWikiLink href="https://www.kiwi.fi/x/_TKOBQ" text="Tutustu tietosuojailmoituksiin Melinda-wikissä"}}
+                  {{/loginAccordion}}
+
+                  {{#> loginAccordion id="forgotPasswordAccordion" title="Unohditko salasanasi?"}}
+                    <p class="body-m">Pyydä oman organisaatiosi pääkäyttäjää nollaamaan salasanasi.</p>
+                    <p class="body-m">Uusi väliaikainen salasana saapuu sinulle sähköpostiviestinä. Seuraa sähköpostin ohjeita uuden salasanan asettamisesta Melinda-tunnukseesi.</p>
+                    {{> loginWikiLink href="https://www.kiwi.fi/x/HQFOBQ" text="Lue lisää salasanan vaihtamisesta Melinda-wikistä"}}
+                  {{/loginAccordion}}
+
+                  {{#> loginAccordion id="needHelpAccordion" title="Ongelmia kirjautumisessa?"}}
+                    <p class="body-m">Lähetä viesti Melinda-palveluun sähköpostilla: <a class="link-inline" href="mailto:melinda-posti@helsinki.fi">melinda-posti@helsinki.fi</a></p>
+                    <p class="body-m">Lähetä meille tieto myös silloin, jos sovelluksessa kaikki ei mielestäsi toimi tavalliseen tapaan. Silloin pääsemme korjaamaan vian mahdollisimman nopeasti. Palaamme yhteydenottoosi ja kysymme aina tarvittaessa lisätietoja ongelmastasi.</p>
+                    {{> loginWikiLink href="https://www.kiwi.fi/x/oxRiBQ" text="Lue lisää Melindan tukipalveluista Melinda-wikistä"}}
+                  {{/loginAccordion}}
+
+                  {{#> loginAccordion id="contactAccordion" title="Ota yhteyttä"}}
+                    <p class="body-m">Ota Melinda-palveluun yhteyttä, jos et löytänyt tältä sivulta vastausta kysymykseesi. Autamme mielellämme!</p>
+                    <p class="body-m">Lähetä viesti Melinda-palveluun sähköpostilla: <a class="link-inline" href="mailto:melinda-posti@helsinki.fi">melinda-posti@helsinki.fi</a></p>
+                    <p class="body-m">Otamme mielellämme myös vastaan kaiken palautteen Melinda-sovelluksista, sillä pienetkin huomiot ja ehdotukset auttavat meitä Melinda-palvelun parantamisessa. Voit lähettää meille palautetta yllä mainittuun sähköpostiosoitteeseen.</p>
+                  {{/loginAccordion}}
+
+                </div>
+
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  {{> sharedPartials/snackbars }}
+
+  {{> localPartials/footer }}
+
+</div>
