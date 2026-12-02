@@ -69,10 +69,61 @@ describe('compareRecords with a match log', () => {
 });
 
 describe('compareRecords edge cases', () => {
-  test('words of the control subfields $0-$9 do not pair fields', () => {
-    const incoming = {fields: [field('653', ' ', ' ', [['a', 'ilmastonsuojelu'], ['7', 'Ennakkotieto']]), field('650', ' ', '7', [['a', 'kotiinpaluu'], ['2', 'kauno/fin'], ['0', 'http://www.yso.fi/onto/kauno/p2170']])]};
-    const melinda = {fields: [field('653', ' ', ' ', [['a', 'ennakointi'], ['7', 'Ennakkotieto']]), field('650', ' ', '7', [['a', 'isät'], ['2', 'kauno/fin'], ['0', 'http://www.yso.fi/onto/kauno/p378']])]};
-    assert.deepEqual(compareRecords(incoming, melinda).rows.map(row => `${row.tag}:${row.status}`), ['650:incoming', '650:melinda', '653:incoming', '653:melinda']);
+  test('a name field pairs by the parts of $a, in any order', () => {
+    const statuses = (x, y) => compareRecords({fields: [x]}, {fields: [y]}).rows.map(row => row.status);
+    const name = (a, e = 'kirjoittaja.', ...rest) => field('700', '1', ' ', [['a', a], ['e', e], ...rest]);
+
+    assert.deepEqual(statuses(name('Virtanen, Matti,'), name('Matti, Virtanen,', 'lukija.')), ['changed']);
+    assert.deepEqual(statuses(name('Virtanen, Matti,'), name('Virtanen, Matti Juhani,')), ['changed']);
+    assert.deepEqual(statuses(name('Conrad, Didier,', 'kuvittaja.'), name('Conrad.', 'sarjakuvantekijä.', ['0', '(FI-ASTERI-N)000123456'])), ['changed']);
+    assert.deepEqual(statuses(name('Shepard, E. H.,'), name('Shepard, Ernest H.,')), ['changed']);
+    assert.deepEqual(statuses(name('Phillips, David JP,'), name('Phillips, David J. P.,')), ['changed']);
+    assert.deepEqual(statuses(name('Volanen, Risto,'), name('Volane, Risto,')), ['changed']);
+    assert.deepEqual(statuses(name('Virtanen, Liisa,'), name('Virtanen, Matti,')), ['incoming', 'melinda']);
+    assert.deepEqual(statuses(name('Conrad, Didier,', 'kuvittaja.'), name('Goscinny, René,', 'kuvittaja.')), ['incoming', 'melinda']);
+  });
+
+  test('a corporate name that is not the same may still pair by the other words', () => {
+    const statuses = (x, y) => compareRecords({fields: [x]}, {fields: [y]}).rows.map(row => row.status);
+    const publisher = name => field('710', '2', ' ', [['a', name], ['e', 'kustantaja.']]);
+    assert.deepEqual(statuses(publisher('WSOY,'), publisher('Werner Söderström osakeyhtiö,')), ['changed']);
+  });
+
+  test('name fields with different $0 of the same id system do not pair', () => {
+    const statuses = (x, y) => compareRecords({fields: [x]}, {fields: [y]}).rows.map(row => row.status);
+    const name = (...ids) => field('700', '1', ' ', [['a', 'Virtanen, Matti,'], ['e', 'kirjoittaja.'], ...ids.map(id => ['0', id])]);
+
+    assert.deepEqual(statuses(name('(FI-ASTERI-N)000000001'), name('(FI-ASTERI-N)000000002')), ['incoming', 'melinda']);
+    assert.deepEqual(statuses(name('(FI-ASTERI-N)000000001'), name('(FI-ASTERI-N)000000001', 'https://isni.org/isni/0000000012345678')), ['changed']);
+    assert.deepEqual(statuses(name('(FI-ASTERI-N)000000001'), name('https://isni.org/isni/0000000012345678')), ['changed']);
+    assert.deepEqual(statuses(name(), name('(FI-ASTERI-N)000000002')), ['changed']);
+
+    assert.deepEqual(statuses(name('http://urn.fi/URN:NBN:fi:au:finaf:000000001'), name('https://urn.fi/URN:NBN:fi:au:finaf:000000001')), ['changed']);
+
+    // Only name fields: other fields with different $0 may pair
+    const genre = id => field('655', ' ', '7', [['a', 'romaanit'], ['2', 'slm/fin'], ['0', id]]);
+    assert.deepEqual(statuses(genre('http://urn.fi/URN:NBN:fi:au:slm:s518'), genre('http://urn.fi/URN:NBN:fi:au:slm:s999')), ['changed']);
+  });
+
+  test('the same text in composed and decomposed Unicode is the same', () => {
+    const name = value => field('100', '1', ' ', [['a', value]]);
+    const result = compareRecords({fields: [name('Orengo, Jean-No\u00ebl,')]}, {fields: [name('Orengo, Jean-Noe\u0308l,')]});
+    assert.deepEqual(result.rows.map(row => row.status), ['same']);
+  });
+
+  test('fields pair only with a shared word in a data subfield or the same $0', () => {
+    const term = (a, ...rest) => field('653', ' ', ' ', [['a', a], ...rest]);
+    const statuses = (x, y) => compareRecords({fields: [x]}, {fields: [y]}).rows.map(row => row.status);
+
+    assert.deepEqual(statuses(term('ilmastonsuojelu', ['7', 'Ennakkotieto']), term('ennakointi', ['7', 'Ennakkotieto'])), ['incoming', 'melinda']);
+    assert.deepEqual(statuses(term('kissa', ['0', 'http://www.yso.fi/onto/yso/p863']), term('kissat', ['0', 'http://www.yso.fi/onto/yso/p863'])), ['changed']);
+    assert.deepEqual(statuses(term('kissat', ['7', 'Ennakkotieto']), term('kissat', ['7', 'Muu'])), ['changed']);
+  });
+
+  test('words of $9 (local data) do not pair fields', () => {
+    const incoming = {fields: [field('084', ' ', ' ', [['a', '17.3'], ['2', 'ykl'], ['9', 'FENNI<KEEP>']])]};
+    const melinda = {fields: [field('084', ' ', ' ', [['a', '61'], ['2', 'ykl'], ['9', 'FENNI<KEEP>']])]};
+    assert.deepEqual(compareRecords(incoming, melinda).rows.map(row => row.status), ['incoming', 'melinda']);
   });
 
   test('6XX pairs only with the same second indicator (the thesaurus)', () => {
