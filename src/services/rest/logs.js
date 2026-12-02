@@ -1,5 +1,6 @@
 import {createLogger} from '@natlibfi/melinda-commons';
 import {createMelindaApiLogClient} from '@natlibfi/melinda-rest-api-client';
+import {sortLogRecords} from './sortRecords.js';
 
 //****************************************************************************//
 //                                                                            //
@@ -20,7 +21,7 @@ export function createLogsOperator(melindaApiOptions) {
     const result = await restApiLogClient.getLog({logItemType: 'MATCH_LOG', ...params});
     const matchLogs = result.filter(log => log.logItemType === 'MATCH_LOG');
 
-    return {...matchLogs};
+    return {...sortLogRecords(matchLogs)};
   }
 
 
@@ -30,7 +31,7 @@ export function createLogsOperator(melindaApiOptions) {
     const result = await restApiLogClient.getLog({logItemType: 'MERGE_LOG', ...params});
     const mergeLogs = result.filter(log => log.logItemType === 'MERGE_LOG');
 
-    return {...mergeLogs};
+    return {...sortLogRecords(mergeLogs)};
   }
 
 

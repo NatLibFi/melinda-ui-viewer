@@ -35,6 +35,7 @@
     "dev:stub": "node dev/run.mjs"
   },
   "dependencies": {
+    "@natlibfi/marc-record": "^11.0.3",
     "@natlibfi/melinda-commons": "^16.0.0",
     "@natlibfi/melinda-rest-api-client": "^7.0.0-alpha.5",
     "@natlibfi/melinda-ui-commons": "^8.0.0-alpha.8",
