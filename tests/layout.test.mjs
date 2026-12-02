@@ -122,7 +122,7 @@ describe('viewer page search band', () => {
     assert.match(html, /<select id="sequence" aria-label="Sekvenssi"/);
     assert.match(html, /id="previousSequence" type="button" aria-label="Edellinen sekvenssi"/);
     assert.match(html, /id="nextSequence" type="button" aria-label="Seuraava sekvenssi"/);
-    assert.match(html, /<button type="submit">/);
+    assert.match(html, /<button type="submit" class="icon-on-left">/);
     for (const id of ['clearLogs', 'viewCorrelationIdsButton', 'readMode', 'readModeInfo', 'exit', 'viewerTools', 'viewerActions']) {
       assert.match(html, new RegExp(`id="${id}"`));
     }

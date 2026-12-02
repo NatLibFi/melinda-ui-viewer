@@ -17,7 +17,7 @@
               <option value="MATCH_LOG">Match</option>
               <option value="EMPTY_LOG" hidden></option>
             </select>
-            <span class="material-icons"></span>
+            <span aria-hidden="true"></span>
           </div>
         </div>
 
@@ -26,7 +26,7 @@
             <label for="id">ID (correlation id)</label>
             <button id="viewCorrelationIdsButton" type="button" class="link icon-link link-button"
               onclick="return openCorrelationIdListModal(event)">
-              <i class="fa-regular fa-list icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Valitse listasta</span>
+              <i class="fa-light fa-list icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Valitse listasta</span>
             </button>
           </div>
           <div class="input-wrapper">
@@ -50,7 +50,7 @@
         </div>
 
         <div class="search-buttons">
-          <button type="submit"><i class="fa-light fa-magnifying-glass" aria-hidden="true"></i>Hae</button>
+          <button type="submit" class="icon-on-left"><i class="fa-light fa-magnifying-glass" aria-hidden="true"></i>Hae</button>
           <button id="clearLogs" type="button" class="alternate-blue" onclick="return clearLogView(event)"
             disabled>Tyhjennä</button>
         </div>

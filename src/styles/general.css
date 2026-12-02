@@ -22,66 +22,10 @@
 }
 
 /* ---------------------------------------------------------------------------- */
-/* ---Page scroll container---*/
-
-/* #bodywrapper (.viewport-full, 100vh) scrolls the page. Positioned, so that absolutely  */
-/* positioned content inside it (.visually-hidden texts of the footer links) stays inside */
-/* it and does not make the window scroll too (white area after the footer)               */
-#bodywrapper {
-  position: relative;
-}
-
-/* ---------------------------------------------------------------------------- */
-/* ---Header and Site footer---*/
-
-/* The page shell of both pages (viewer and login), outside #viewer */
-
-/* Full width header and footer (.header-full-width, .footer-full-width) with the page margin */
-/* on the sides, so the logos line up with the search band, the actions and the records       */
-.site-header.header-full-width {
-  --header-padding-inline: var(--layout-page-margin);
-}
-
-/* The alert banner in the header lines up with the header content (#11) */
-.site-header .header-alert .status-banner {
-  padding-inline: var(--header-padding-inline);
-}
-
-.site-footer.footer-full-width {
-  --footer-padding-inline: var(--layout-page-margin);
-}
-
-/* ---------------------------------------------------------------------------- */
 /* ---Buttons that look like icon links---*/
 
-/* A button that looks like a commons icon link (.link .icon-link), 8 px between icon and text: */
-/* Valitse listasta in the search band and the log actions                                    */
+/* Commons button icon links (<button class="link icon-link">) with 8 px between icon and */
+/* text instead of 16 px: Valitse listasta in the search band and Poista valinta          */
 #viewer .link-button {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-8);
-  color: var(--style-color-link);
-  font-family: var(--font-family-link);
-  cursor: pointer;
-
-  &:hover .icon-link-text {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--style-color-link-focus);
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
-
-  &:disabled {
-    background: none;
-    color: var(--style-color-neutral-100);
-    cursor: default;
-
-    & .icon-link-text {
-      text-decoration: none;
-    }
-  }
+  --icon-link-gap: var(--spacing-8);
 }

@@ -8,7 +8,7 @@
 <div class="accordion">
   <h3 class="accordion-title">
     <button type="button" id="{{id}}" class="accordion-heading" aria-expanded="false" aria-controls="{{id}}-content">
-      <span class="accordion-heading-icon" aria-hidden="true"><span class="material-icons"></span></span>
+      <span class="accordion-heading-icon" aria-hidden="true"><span></span></span>
       <span class="accordion-heading-text">{{title}}</span>
     </button>
   </h3>
@@ -46,7 +46,7 @@
 
               <div class="panel-main-wrapper">
 
-                <div class="panel-header" role="heading" aria-level="1">Kirjautuminen Melinda-sovellukseen</div>
+                <h1 class="panel-header">Kirjautuminen Melinda-sovellukseen</h1>
 
                 <!-- Panel content: the login form (Login form template, loginform.css) -->
                 <div id="panelContentForm" class="panel-content" role="tabpanel" aria-labelledby="panelTabFillForm">
@@ -67,7 +67,7 @@
                               <label for="loginUsername">Käyttäjätunnus</label>
                             </div>
                             <div class="input-wrapper">
-                              <span class="material-icons" aria-hidden="true">person</span>
+                              <i class="fa-light fa-user" aria-hidden="true"></i>
                               <input id="loginUsername" name="loginUsername" type="text" form="loginForm"
                                 placeholder="Syötä Melinda-tunnus" required="true" spellcheck="false" autocomplete="username">
                             </div>
@@ -80,11 +80,11 @@
                               <label for="loginPassword">Salasana</label>
                             </div>
                             <div class="input-wrapper">
-                              <span class="material-icons" aria-hidden="true">lock</span>
+                              <i class="fa-light fa-lock" aria-hidden="true"></i>
                               <input id="loginPassword" name="loginPassword" type="password" form="loginForm"
                                 placeholder="Syötä salasana" required="true" spellcheck="false" autocomplete="current-password">
                               <button id="passwordVisibilityButton" type="button" class="icon-only" aria-label="Näytä salasana">
-                                <span id="visibilityIcon" class="material-icons" aria-hidden="true"></span>
+                                <span id="visibilityIcon" aria-hidden="true"></span>
                               </button>
                             </div>
                           </div>
@@ -96,13 +96,13 @@
                               <label for="acceptTerms">
                                 <div class="input-wrapper">
                                   <input id="acceptTerms" name="acceptTerms" type="checkbox" form="loginForm">
-                                  <span class="material-icons" aria-hidden="true"></span>
+                                  <span aria-hidden="true"></span>
                                 </div>
                                 <div class="outer-link">
                                   Hyväksyn
-                                  <a href="https://www.kiwi.fi/pages/viewpage.action?pageId=148177248" target="_blank"
+                                  <a class="link-inline link-external" href="https://www.kiwi.fi/pages/viewpage.action?pageId=148177248" target="_blank"
                                     rel="noopener noreferrer">tietosuojaselosteen<span class="visually-hidden"> (avautuu uuteen välilehteen)</span>
-                                    <span class="material-icons open-in-new" aria-hidden="true">open_in_new</span></a>
+                                    <i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></a>
                                   ja evästeiden käytön. Henkilötietojen käsittelystä ja evästeistä tietoa Lue ohjeet -välilehdellä.
                                 </div>
                               </label>

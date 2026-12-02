@@ -12,9 +12,9 @@
   padding-block: var(--spacing-32);   /* the side margin comes from .layout-container */
 }
 
-/* The idle progress bar strip above the band gets the band colour (#11) */
-#progressbar.progress-bar-inactive {
-  background-color: var(--style-color-primary-20);
+/* The idle progress bar strip above the band gets the band colour */
+#progressbar {
+  --progress-bar-idle-color: var(--style-color-primary-20);
 }
 
 #viewerTools {
@@ -136,11 +136,6 @@
 #viewer .search-buttons {
   display: flex;
   gap: var(--spacing-12);
-
-  /* commons .icon-on-left spaces only .material-icons (#11) */
-  & button i {
-    margin-right: var(--spacing-8);
-  }
 }
 
 /* Up to 600 px wide the ID field takes the whole row */

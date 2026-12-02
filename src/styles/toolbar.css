@@ -24,11 +24,6 @@
   text-align: start;
 }
 
-/* commons .icon-on-left spaces only .material-icons (#11) */
-#viewer .log-toolbar .dropdown-action > button i {
-  margin-right: var(--spacing-8);
-}
-
 /* Lataa tiedosto: what to download, a radio group left aligned in the centred column */
 #viewer .log-toolbar .export-scope {
   display: flex;
@@ -90,11 +85,6 @@
 
   & .file-name.file-selected {
     font-family: var(--font-family-mono);
-  }
-
-  /* .link-button sets display, so hidden needs help */
-  & .link-button[hidden] {
-    display: none;
   }
 }
 

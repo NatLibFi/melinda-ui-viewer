@@ -31,11 +31,6 @@
     margin: 0;
     padding: 0;
   }
-
-  /* commons spaces only .material-icons in .icon-on-right buttons (#11) */
-  button i {
-    margin-left: var(--spacing-8);
-  }
 }
 
 /* Filters: the ID field and three selects on one row, wrapping on small screens */

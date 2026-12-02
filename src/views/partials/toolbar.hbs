@@ -103,7 +103,7 @@
         </div>
         <p id="exportProtectedHint" class="export-scope-hint">Turvatun merge-lokin match-loki ladataan aina mukaan.</p>
       </fieldset>
-      <button id="export" type="button" onclick="return downloadFile(event)" disabled>
+      <button id="export" type="button" class="icon-on-left" onclick="return downloadFile(event)" disabled>
         <i class="fa-regular fa-download" aria-hidden="true"></i>Lataa tiedosto
       </button>
     {{/localPartials/toolbarDropdown}}
@@ -122,11 +122,11 @@
           <span id="selectedFileName" class="file-name" aria-live="polite">Ei valittua tiedostoa</span>
           <button id="clearFileSelect" type="button" class="link icon-link link-button" onclick="return clearSelectedFile(event)"
             hidden>
-            <i class="fa-regular fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
+            <i class="fa-light fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
           </button>
         </div>
       </div>
-      <button id="confirmUploadButton" type="button" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
+      <button id="confirmUploadButton" type="button" class="icon-on-left" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
         <i class="fa-regular fa-upload" aria-hidden="true"></i>Avaa tiedosto
       </button>
       <ul class="dropdown-text">
@@ -146,7 +146,7 @@
 
     {{#> localPartials/toolbarDropdown id="deleteDropdown" header="Poista loki"}}
       <p id="deleteInfo" class="dropdown-text"></p>
-      <button id="delete" type="button" class="alternate-red" onclick="return confirmRemove(event)" disabled>
+      <button id="delete" type="button" class="alternate-red icon-on-left" onclick="return confirmRemove(event)" disabled>
         <i class="fa-regular fa-trash-can" aria-hidden="true"></i>Poista loki pysyvästi
       </button>
     {{/localPartials/toolbarDropdown}}
