@@ -71,6 +71,13 @@ describe('compareRecords with a match log', () => {
 });
 
 describe('compareRecords edge cases', () => {
+  test('a short field pairs with a longer one that holds its words', () => {
+    const incoming = {fields: [field('100', '1', ' ', [['a', 'Seeck, Max.']]), field('240', '1', '0', [['a', 'Loukko /'], ['l', 'Suomi']])]};
+    const melinda = {fields: [field('100', '1', ' ', [['a', 'Seeck, Max,'], ['d', '1985-'], ['e', 'kirjoittaja.'], ['0', '(FI-ASTERI-N)000175731']])]};
+    const result = compareRecords(incoming, melinda);
+    assert.deepEqual(result.rows.map(row => `${row.tag}:${row.status}`), ['100:changed', '240:incoming']);
+  });
+
   test('identical records are all same', () => {
     const record = {leader: '00000nam a2200000 i 4500', fields: [{tag: '008', value: 'abc'}, field('245', '1', '0', [['a', 'Title']])]};
     const result = compareRecords(record, structuredClone(record));

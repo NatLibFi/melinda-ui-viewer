@@ -26,8 +26,9 @@
 //    1. identical fields
 //    2. the most similar remaining fields: a control field pairs with the
 //       control field of the same tag; a data field pairs only when at least
-//       40 % of the words are shared, so two different identifiers in 035
-//       stay as two separate fields
+//       40 % of the words of the shorter field are in the other one, so two
+//       different identifiers in 035 stay as two separate fields, but a short
+//       100 'Seeck, Max.' pairs with 100 'Seeck, Max, $d 1985- $e kirjoittaja.'
 //    3. the rest exist only in one record
 //
 // parts of a changed field tell which parts differ:
@@ -151,7 +152,7 @@ function similarity(a, b) {
 
   const aWords = words(a);
   const bWords = new Set(words(b));
-  const shared = aWords.filter(word => bWords.has(word)).length / Math.max(aWords.length, bWords.size, 1);
+  const shared = aWords.filter(word => bWords.has(word)).length / Math.max(Math.min(aWords.length, bWords.size), 1);
 
   if (shared < MIN_SHARED_WORDS) {
     return 0;
