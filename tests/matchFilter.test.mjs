@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {countMatchLogs, filterSequences, hasMultipleMatches, matchLogGroups, matchLogInfo} from '../src/scripts/matchFilter.mjs';
+import {countMatchLogs, countMergeLogs, filterSequences, hasMultipleMatches, matchLogGroups, matchLogInfo, mergeLogInfo, mergeLogPreferred} from '../src/scripts/matchFilter.mjs';
 
 // The match log groups of the "Suodata sekvenssejä" filter: no match, and the record the merge would be based on
 
@@ -57,4 +57,32 @@ test('the filters combine: a group and several matches', () => {
   assert.deepEqual(filterSequences(sequences, info, {multiple: true}), ['2', '3']);
   assert.deepEqual(filterSequences(sequences, info, {group: 'incoming', multiple: true}), ['2']);
   assert.deepEqual(countMatchLogs(sequences, info), {noMatch: 0, incoming: 2, noMerge: 1, melinda: 1, multiple: 2});
+});
+
+// Merge logs: Suositaan, the preferred record of the merge
+
+const mergeLog = recordName => ({logItemType: 'MERGE_LOG', preference: recordName === undefined ? undefined : {recordName}});
+
+test('merge log: incomingRecord is the incoming record, databaseRecord the Melinda record', () => {
+  assert.equal(mergeLogPreferred(mergeLog('incomingRecord')), 'incoming');
+  assert.equal(mergeLogPreferred(mergeLog('databaseRecord')), 'melinda');
+  assert.equal(mergeLogPreferred(mergeLog('')), '');
+  assert.equal(mergeLogPreferred(mergeLog()), '');
+});
+
+test('merge logs are counted and filtered by the preferred record', () => {
+  const info = {
+    1: mergeLogInfo(mergeLog('databaseRecord')),
+    2: mergeLogInfo(mergeLog('incomingRecord')),
+    3: mergeLogInfo(mergeLog('databaseRecord')),
+    4: mergeLogInfo(mergeLog())
+  };
+  const sequences = ['1', '2', '3', '4'];
+
+  assert.deepEqual(countMergeLogs(sequences, info), {incoming: 1, melinda: 2});
+  assert.deepEqual(filterSequences(sequences, info, {preferred: 'melinda'}), ['1', '3']);
+  assert.deepEqual(filterSequences(sequences, info, {preferred: 'incoming'}), ['2']);
+  assert.deepEqual(filterSequences(sequences, info, {}), sequences);
+  // The match counts are counted for merge logs too (all zero)
+  assert.equal(countMatchLogs(sequences, info).melinda, 0);
 });

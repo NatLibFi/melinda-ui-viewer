@@ -35,7 +35,7 @@
           </div>
         </div>
 
-        <!-- Match log filter (matchFilter.mjs): limits Sekvenssi to one group of match logs -->
+        <!-- Log filter (matchFilter.mjs): limits Sekvenssi to some of the logs; the fieldsets of the type of the logs shown -->
         <div id="matchFilter" class="search-filter">
           <div class="search-filter-row">
             <button id="matchFilterButton" type="button" class="link icon-link link-button"
@@ -46,7 +46,7 @@
             <p id="matchFilterSummary" class="search-filter-summary" aria-live="polite"></p>
           </div>
           <div id="matchFilterPanel" class="search-filter-panel" hidden>
-            <fieldset>
+            <fieldset data-log-type="MATCH_LOG">
               <legend>Näytä sekvenssit</legend>
               <div class="form-field-container radio small">
                 <div class="label-wrapper">
@@ -104,7 +104,7 @@
                 </div>
               </div>
             </fieldset>
-            <fieldset>
+            <fieldset data-log-type="MATCH_LOG">
               <legend>Osumien määrä</legend>
               <div class="form-field-container radio small">
                 <div class="label-wrapper">
@@ -125,6 +125,42 @@
                       <span aria-hidden="true"></span>
                     </div>
                     Useita osumia <span class="search-filter-count" data-count="multiple"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset data-log-type="MERGE_LOG" hidden>
+              <legend>Suositaan</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-all" value="" data-count="preferredAll" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki <span class="search-filter-count" data-count="preferredAll"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-incoming">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-incoming" value="incoming" data-count="preferredIncoming">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Sisääntuleva tietue <span class="search-filter-count" data-count="preferredIncoming"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="mergeFilterPreferred-melinda">
+                    <div class="input-wrapper">
+                      <input type="radio" name="mergeFilterPreferred" id="mergeFilterPreferred-melinda" value="melinda" data-count="preferredMelinda">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Melinda-tietue <span class="search-filter-count" data-count="preferredMelinda"></span>
                   </label>
                 </div>
               </div>

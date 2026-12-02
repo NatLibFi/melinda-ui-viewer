@@ -151,7 +151,7 @@
 }
 
 /* ---------------------------------------------------------------------------- */
-/* Match log filter (matchFilter.mjs): under the ID field                       */
+/* Log filter (matchFilter.mjs): under the ID field                             */
 /* ---------------------------------------------------------------------------- */
 /* The link button, the chosen group as a commons filter tag with a clear       */
 /* button, the shown count, and a panel of commons radios that opens under the  */
@@ -282,6 +282,11 @@
     margin: 0;
     padding: 0;
     border: 0;
+
+    /* The radio groups of the other log type */
+    &[hidden] {
+      display: none;
+    }
   }
 
   & legend {

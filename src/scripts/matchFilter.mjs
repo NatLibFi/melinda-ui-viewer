@@ -1,13 +1,15 @@
 //****************************************************************************//
 //                                                                            //
-// Match log filter: "Suodata sekvenssejä" under the ID field                 //
+// Log filter: "Suodata sekvenssejä" under the ID field                       //
 // (views/partials/searchBand.hbs, styles/searchBand.css)                     //
 //                                                                            //
 //****************************************************************************//
 //
-// The link button opens a panel of two radio groups. The choices limit
-// Sekvenssi (the select and its arrows) to the match logs in both:
+// The link button opens a panel of radio groups. The choices limit Sekvenssi
+// (the select and its arrows) to the logs in all of them. The groups depend on
+// the type of the logs shown.
 //
+// Match logs:
 // 1. The match group:
 //   noMatch   no matching Melinda record (matchResult is empty)
 //   incoming  Yhdistäessä pohjana: Sisääntuleva    (preference.value 'A')
@@ -18,14 +20,17 @@
 // 2. Useita osumia: more than one matching Melinda record, that is several
 // match results or a matcher report with more than one match ("2/2 osumaa").
 //
+// Merge logs:
+// Suositaan: Kaikki, Sisääntuleva tietue (preference.recordName 'incomingRecord')
+// or Melinda-tietue (preference.recordName 'databaseRecord').
+//
 // Each count in the panel tells how many logs the choice would show with the
 // other choice kept; a choice with none is disabled, so the list is never
 // empty. The chosen filters show as filter tags with a clear button.
 //
 // setMatchFilterLogs(logsBySequence) is called with the logs of every search
-// (and of an opened file): it reads the logs and clears the filters. Only
-// match logs can be filtered: the filter is hidden when Lokityyppi is Merge or
-// merge logs are shown, and its button is disabled while no match logs are.
+// (and of an opened file): it reads the logs and clears the filters. The
+// button is disabled while no logs are shown (or the logs are of both types).
 //
 // The log functions have no DOM access and no imports, so the tests can
 // import this module.
@@ -38,6 +43,22 @@ export const matchGroups = [
 ];
 
 const multipleTag = 'Useita osumia';
+
+export const mergeGroups = [
+  {key: 'incoming', label: 'Sisääntuleva tietue', tag: 'Suositaan: Sisääntuleva tietue'},
+  {key: 'melinda', label: 'Melinda-tietue', tag: 'Suositaan: Melinda-tietue'}
+];
+
+// The preferred record of one merge log: 'incoming', 'melinda' or '' (unknown)
+export function mergeLogPreferred(log) {
+  const recordName = log?.preference?.recordName;
+  return recordName === 'incomingRecord' ? 'incoming' : recordName === 'databaseRecord' ? 'melinda' : '';
+}
+
+// What the filters read from one merge log
+export function mergeLogInfo(log) {
+  return {preferred: mergeLogPreferred(log)};
+}
 
 // The groups of one match log, as a Set of group keys
 export function matchLogGroups(log) {
@@ -73,11 +94,11 @@ export function matchLogInfo(log) {
   return {groups: matchLogGroups(log), multiple: hasMultipleMatches(log)};
 }
 
-// The sequences that pass the filters {group, multiple}, in the given order; '' and false keep all
-export function filterSequences(sequences, infoBySequence, {group = '', multiple = false} = {}) {
+// The sequences that pass the filters {group, multiple, preferred}, in the given order; '' and false keep all
+export function filterSequences(sequences, infoBySequence, {group = '', multiple = false, preferred = ''} = {}) {
   return sequences.filter(sequence => {
     const info = infoBySequence[sequence];
-    return (!group || info?.groups.has(group)) && (!multiple || info?.multiple === true);
+    return (!group || info?.groups?.has(group)) && (!multiple || info?.multiple === true) && (!preferred || info?.preferred === preferred);
   });
 }
 
@@ -88,10 +109,22 @@ export function countMatchLogs(sequences, infoBySequence) {
 
   sequences.forEach(sequence => {
     const info = infoBySequence[sequence];
-    info?.groups.forEach(key => counts[key]++);
+    info?.groups?.forEach(key => counts[key]++);
     counts.multiple += info?.multiple ? 1 : 0;
   });
 
+  return counts;
+}
+
+// The number of the given merge log sequences with each preferred record
+export function countMergeLogs(sequences, infoBySequence) {
+  const counts = Object.fromEntries(mergeGroups.map(group => [group.key, 0]));
+  sequences.forEach(sequence => {
+    const {preferred} = infoBySequence[sequence] ?? {};
+    if (preferred) {
+      counts[preferred]++;
+    }
+  });
   return counts;
 }
 
@@ -100,25 +133,36 @@ export function countMatchLogs(sequences, infoBySequence) {
 // The filter in the search band
 //-----------------------------------------------------------------------------
 
+const logInfo = {MATCH_LOG: matchLogInfo, MERGE_LOG: mergeLogInfo};
+
+// The filter of each radio group, by the radio name
+const radioFilters = {
+  matchFilterGroup: value => ({group: value}),
+  matchFilterMultiple: value => ({multiple: value === 'multiple'}),
+  mergeFilterPreferred: value => ({preferred: value})
+};
+
 const state = {
+  logType: '',
   sequences: [],
   infoBySequence: {},
   group: '',
   multiple: false,
-  mergeLogs: false
+  preferred: ''
 };
 
 export function setMatchFilterLogs(logsBySequence = {}) {
   const logs = Object.values(logsBySequence);
-  const isMatchLog = logs.length > 0 && logs.every(log => log?.logItemType === 'MATCH_LOG');
+  const logType = Object.keys(logInfo).find(type => logs.length > 0 && logs.every(log => log?.logItemType === type)) ?? '';
 
-  state.mergeLogs = logs.length > 0 && logs.every(log => log?.logItemType === 'MERGE_LOG');
-  state.sequences = isMatchLog ? Object.keys(logsBySequence) : [];
-  state.infoBySequence = isMatchLog
-    ? Object.fromEntries(Object.entries(logsBySequence).map(([sequence, log]) => [sequence, matchLogInfo(log)]))
+  state.logType = logType;
+  state.sequences = logType ? Object.keys(logsBySequence) : [];
+  state.infoBySequence = logType
+    ? Object.fromEntries(Object.entries(logsBySequence).map(([sequence, log]) => [sequence, logInfo[logType](log)]))
     : {};
   state.group = '';
   state.multiple = false;
+  state.preferred = '';
 
   closePanel(false);
   updateFilterView();
@@ -148,7 +192,8 @@ function updateFilterView() {
 
   const enabled = state.sequences.length > 0;
   const chosenGroup = matchGroups.find(group => group.key === state.group);
-  const filtered = Boolean(chosenGroup) || state.multiple;
+  const chosenPreferred = mergeGroups.find(group => group.key === state.preferred);
+  const filtered = Boolean(chosenGroup) || state.multiple || Boolean(chosenPreferred);
   const shownCount = filterSequences(state.sequences, state.infoBySequence, state).length;
 
   // The counts of one radio group keep the choice of the other
@@ -160,17 +205,23 @@ function updateFilterView() {
     multipleAll: inGroup.length,
     multiple: countMatchLogs(inGroup, state.infoBySequence).multiple
   };
+  const preferredCounts = countMergeLogs(state.sequences, state.infoBySequence);
+  counts.preferredAll = state.sequences.length;
+  counts.preferredIncoming = preferredCounts.incoming;
+  counts.preferredMelinda = preferredCounts.melinda;
 
-  // Only for match logs: hidden when Lokityyppi is Merge or merge logs are shown
-  const logType = document.getElementById('logType')?.value;
-  document.getElementById('matchFilter').hidden = logType !== 'MATCH_LOG' || state.mergeLogs;
+  // The radio groups of the type of the logs shown
+  document.querySelectorAll('#matchFilterPanel fieldset[data-log-type]').forEach(fieldset => {
+    fieldset.hidden = fieldset.dataset.logType !== state.logType;
+  });
 
   button.disabled = !enabled;
   button.querySelector('.icon-link-text').textContent = filtered ? 'Suodatettu' : 'Suodata sekvenssejä';
 
   updateTags([
     chosenGroup && {text: chosenGroup.tag, clear: {group: ''}},
-    state.multiple && {text: multipleTag, clear: {multiple: false}}
+    state.multiple && {text: multipleTag, clear: {multiple: false}},
+    chosenPreferred && {text: chosenPreferred.tag, clear: {preferred: ''}}
   ].filter(Boolean));
 
   document.getElementById('matchFilterSummary').textContent = enabled && filtered
@@ -178,7 +229,8 @@ function updateFilterView() {
     : '';
 
   document.querySelectorAll('#matchFilterPanel input[type="radio"]').forEach(radio => {
-    radio.checked = radio.name === 'matchFilterGroup' ? radio.value === state.group : (radio.value === 'multiple') === state.multiple;
+    const chosen = {matchFilterGroup: state.group, matchFilterMultiple: state.multiple ? 'multiple' : '', mergeFilterPreferred: state.preferred};
+    radio.checked = radio.value === chosen[radio.name];
     const count = counts[radio.dataset.count];
     radio.disabled = !radio.checked && count === 0;
     // commons: a disabled radio has disabled="true" on its form-field-container
@@ -255,17 +307,11 @@ export function initMatchFilter() {
 
   button.addEventListener('click', () => (panel.hidden ? openPanel() : closePanel()));
 
-  // Lokityyppi Match shows the filter (disabled until match logs are loaded), Merge hides it
-  document.getElementById('logType').addEventListener('change', () => {
-    closePanel(false);
-    updateFilterView();
-  });
-
   // A radio choice filters at once (also with the arrow keys). The panel stays open for the other choice;
   // Esc, Enter, the button or a click outside closes it.
   panel.addEventListener('change', event => {
     const radio = event.target;
-    setFilters(radio.name === 'matchFilterGroup' ? {group: radio.value} : {multiple: radio.value === 'multiple'});
+    setFilters(radioFilters[radio.name](radio.value));
   });
 
   panel.addEventListener('keydown', event => {
