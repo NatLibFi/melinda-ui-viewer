@@ -22,6 +22,18 @@
   flex: 1 0 auto;
 }
 
+/* Viewer page: #viewer takes that height too, so the record cards can fill it (recordCards.css) */
+#bodywrapper > #root:has(> #viewer) {
+  display: flex;
+  flex-direction: column;
+}
+
+#bodywrapper > #root > #viewer {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 /* ---------------------------------------------------------------------------- */
 /* ---Correlation id font helper---*/
 

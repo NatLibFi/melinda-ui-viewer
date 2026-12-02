@@ -9,14 +9,21 @@
 /* Up to 1366 px wide (720p and laptops) the cards are tighter, so a record     */
 /* gets more room: 8 px around and between the cards, 12 px inline padding,     */
 /* content 8 px top and 12 px bottom.                                           */
+/*                                                                              */
+/* The cards fill the height between the log actions and the Site footer, so   */
+/* on a tall window there is no empty area under short records (#viewer is a   */
+/* flex column, general.css). The cards of a row are as tall as each other.    */
 /* ---------------------------------------------------------------------------- */
 
 #viewer .record-and-info-panels {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
 }
 
 #viewer .record-merge-panel.record-cards {
+  flex: 1 0 auto;
+  align-items: stretch;   /* commons: start */
   box-sizing: border-box;
   gap: var(--spacing-24);
   padding: var(--spacing-24) var(--layout-page-margin);
@@ -24,6 +31,13 @@
 
 #viewer .record-cards > .col {
   min-width: 0;
+}
+
+/* The column is stretched by the grid (searchLog.mjs shows it with an inline display: block);
+   the card fills it. The match compare mode has its own subgrid columns (recordCompare.css). */
+#viewer .record-cards > .col > .record-card {
+  box-sizing: border-box;
+  height: 100%;
 }
 
 /* Long MARC rows wrap (commons); anything wider scrolls inside the card, not the page */
