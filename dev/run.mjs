@@ -53,6 +53,25 @@ if (existsSync(realListFile)) {
 }
 const catalogers = [...new Set(expandedList.map(i => i.cataloger))];
 
+// A real log file exported with Lataa tiedosto (scope all) outside the repo, served for its correlation id.
+// DEV_LOGS_FILE, default ../309c16fa-f323-4c2c-8d8b-2bad94c577bb_ALL.json
+// The file format names the merge log fields melindaRecord and preferred (fileHandling.mjs toFileLog): they are
+// turned back into the API's databaseRecord and preference.
+const realLogsFile = path.resolve(repo, process.env.DEV_LOGS_FILE || '../309c16fa-f323-4c2c-8d8b-2bad94c577bb_ALL.json');
+const realLogs = existsSync(realLogsFile) ? JSON.parse(readFileSync(realLogsFile, 'utf8')) : undefined;
+if (realLogs) {
+  realLogs.logs = realLogs.logs.map(({melindaRecord, preferred, ...log}) => (log.logItemType === 'MERGE_LOG'
+    ? {...log, databaseRecord: log.databaseRecord ?? melindaRecord, preference: log.preference ?? {recordName: preferred === 'melindaRecord' ? 'databaseRecord' : preferred ?? ''}}
+    : log));
+}
+if (realLogs) {
+  console.log(`DEV STUB: logs of ${realLogs.correlationId} from ${realLogsFile} (${realLogs.logs.length} logs)`);
+  expandedList.splice(0, 0, ...['MATCH_LOG', 'MERGE_LOG'].map(logItemType => {
+    const typed = realLogs.logs.filter(l => l.logItemType === logItemType);
+    return {correlationId: realLogs.correlationId, logItemType, cataloger: typed[0]?.cataloger, creationTime: typed[0]?.creationTime, logCount: typed.length};
+  }));
+}
+
 const stub = http.createServer((req, res) => {
   const [pathname, query = ''] = req.url.split('?');
   // Turvaa sekvenssi: PUT /logs/<id>?blobSequence=N toggles the protection of that sequence (all without it)
@@ -66,6 +85,12 @@ const stub = http.createServer((req, res) => {
       });
   }
   const isMerge = new URLSearchParams(query).get('logItemType') === 'MERGE_LOG';
+  const correlationId = new URLSearchParams(query).get('correlationId');
+  if (realLogs && pathname === '/logs' && correlationId === realLogs.correlationId) {
+    res.writeHead(200, {'content-type': 'application/json'});
+    res.end(JSON.stringify(realLogs.logs.filter(l => l.logItemType === (isMerge ? 'MERGE_LOG' : 'MATCH_LOG'))));
+    return;
+  }
   const body = pathname === '/logs' ? (isMerge ? mergeLogs : logs) : pathname === '/logs/list' ? (new URLSearchParams(query).get('expanded') === '1' ? expandedList : list) : pathname === '/logs/catalogers' ? catalogers : {status: 'ok'};
   res.writeHead(200, {'content-type': 'application/json'});
   res.end(JSON.stringify(body));
@@ -87,5 +112,8 @@ Object.assign(process.env, {
   FONT_AWESOME_LOCATION: process.env.FONT_AWESOME_KIT ? '' : process.env.FONT_AWESOME_LOCATION || path.resolve(repo, '../melinda-ui-design/src/vendor/fontawesome')
 });
 
+if (realLogs) {
+  console.log(`DEV STUB: http://localhost:${process.env.HTTP_PORT}/?id=${realLogs.correlationId}&logType=MATCH_LOG  (real logs)`);
+}
 console.log(`DEV STUB: http://localhost:${process.env.HTTP_PORT}/?id=${log.correlationId}&logType=MATCH_LOG&sequence=93  (tester / tester)`);
 await import('../src/index.js');

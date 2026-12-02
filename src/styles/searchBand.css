@@ -144,3 +144,160 @@
     flex-basis: 100%;
   }
 }
+
+/* ---------------------------------------------------------------------------- */
+/* Match log filter (matchFilter.mjs): under the ID field                       */
+/* ---------------------------------------------------------------------------- */
+/* The link button, the chosen group as a commons filter tag with a clear       */
+/* button, the shown count, and a panel of commons radios that opens under the  */
+/* button. On wide windows the form is a grid so the filter is in a second row  */
+/* under the ID field; narrower, it takes a row of its own after the ID field.  */
+/* ---------------------------------------------------------------------------- */
+
+@media (min-width: 1100px) {
+  #viewer .search-form {
+    display: grid;
+    grid-template-columns: 10rem minmax(26rem, 40rem) auto auto;
+    justify-content: center;
+    align-items: end;
+  }
+
+  #viewer .search-form .search-filter {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+#viewer .search-filter[hidden] {
+  display: none;
+}
+
+#viewer .search-filter {
+  position: relative;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+#viewer .search-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-16);
+  min-height: var(--spacing-32);
+}
+
+#viewer .search-filter-summary {
+  margin: 0 0 0 auto;
+  color: var(--style-color-primary);
+  font-size: var(--font-size-label-small);
+}
+
+#viewer .search-filter-tag {
+  gap: var(--spacing-8);
+  background-color: var(--style-color-background);
+  cursor: default;
+}
+
+/* The text of the tag: .tag-wrapper gives its spans the icon size and padding */
+#viewer .search-filter-tag > span {
+  padding: 0;
+  font-size: inherit;
+}
+
+#viewer .search-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* The round × of the filter tag: a button of its own, so it has a name and focus */
+#viewer .search-filter-clear {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+
+  & i {
+    padding: 0;
+    font-size: 12px;
+  }
+
+  &:hover {
+    border-color: var(--style-color-error);
+    background-color: var(--style-color-error);
+    color: var(--style-color-on-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--style-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+#viewer .search-filter-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--spacing-8));
+  left: 0;
+  box-sizing: border-box;
+  /* The two radio groups side by side; on a narrow window Osumien määrä wraps under Näytä sekvenssit */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-24) var(--spacing-48);
+  width: max-content;
+  max-width: calc(100vw - var(--spacing-32));
+  padding: var(--spacing-16) var(--spacing-24);
+  border: 1px solid var(--style-color-primary-40);
+  border-radius: 4px;
+  background-color: var(--style-color-background);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  & legend {
+    margin-bottom: var(--spacing-12);
+    padding: 0;
+    font-family: var(--font-family-label);
+    font-weight: var(--font-weight-label);
+  }
+
+  & .form-field-container {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  /* Quick clicks would select the label text, and in Firefox a press on selected text starts a drag, not a click */
+  & label {
+    justify-content: flex-start;
+    text-align: left;
+    user-select: none;
+  }
+}
+
+#viewer .search-filter-count {
+  margin-left: var(--spacing-8);
+  font-family: var(--font-family-mono);
+  font-weight: normal;
+}

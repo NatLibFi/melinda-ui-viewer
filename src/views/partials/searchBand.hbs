@@ -35,6 +35,103 @@
           </div>
         </div>
 
+        <!-- Match log filter (matchFilter.mjs): limits Sekvenssi to one group of match logs -->
+        <div id="matchFilter" class="search-filter">
+          <div class="search-filter-row">
+            <button id="matchFilterButton" type="button" class="link icon-link link-button"
+              aria-expanded="false" aria-controls="matchFilterPanel" disabled>
+              <i class="fa-light fa-filter icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Suodata sekvenssejä</span>
+            </button>
+            <span id="matchFilterTags" class="search-filter-tags"></span>
+            <p id="matchFilterSummary" class="search-filter-summary" aria-live="polite"></p>
+          </div>
+          <div id="matchFilterPanel" class="search-filter-panel" hidden>
+            <fieldset>
+              <legend>Näytä sekvenssit</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-all" value="" data-count="all" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki sekvenssit <span class="search-filter-count" data-count="all"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-noMatch">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-noMatch" value="noMatch" data-count="noMatch">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Ei vastaavaa Melinda-tietuetta <span class="search-filter-count" data-count="noMatch"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-incoming">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-incoming" value="incoming" data-count="incoming">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Sisääntuleva <span class="search-filter-count" data-count="incoming"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-noMerge">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-noMerge" value="noMerge" data-count="noMerge">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Ei yhdistetä <span class="search-filter-count" data-count="noMerge"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilter-melinda">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterGroup" id="matchFilter-melinda" value="melinda" data-count="melinda">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Yhdistäessä pohjana: Melinda-tietue <span class="search-filter-count" data-count="melinda"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Osumien määrä</legend>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilterMultiple-all">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterMultiple" id="matchFilterMultiple-all" value="" data-count="multipleAll" checked>
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Kaikki <span class="search-filter-count" data-count="multipleAll"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field-container radio small">
+                <div class="label-wrapper">
+                  <label for="matchFilterMultiple-multiple">
+                    <div class="input-wrapper">
+                      <input type="radio" name="matchFilterMultiple" id="matchFilterMultiple-multiple" value="multiple" data-count="multiple">
+                      <span aria-hidden="true"></span>
+                    </div>
+                    Useita osumia <span class="search-filter-count" data-count="multiple"></span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
         <div class="form-field-container search-sequence">
           <div class="label-wrapper"><label for="sequenceInput">Sekvenssi</label></div>
           <div class="sequence-stepper">

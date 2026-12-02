@@ -11,6 +11,7 @@ import {escapeHtml} from '/scripts/htmlUtils.mjs';
 import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
 import {clearMergeHighlight, showMergeHighlight} from '/scripts/mergeHighlight.mjs';
 import {setLastSearched} from '/scripts/searchModal.mjs';
+import {setMatchFilterLogs} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
@@ -87,6 +88,7 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   const sequenceSelect = document.querySelector('#viewer #sequence');
   sequenceSelect.innerHTML = '';
   disableElement(sequenceSelect);
+  setMatchFilterLogs();
   setLogActions();
   const idInputField = document.querySelector(`#viewer #id`);
   console.log('Fetching...');
@@ -212,6 +214,7 @@ window.loadLog = (event) => {
 
     infoCol1.innerHTML = '';
     infoCol2.innerHTML = '';
+    setMatchFilterLogs();
 
     return;
   }
@@ -486,6 +489,7 @@ export function setDataToIndexedDB(logs, sequence, id) {
     select.add(createElementOption('0', 0));
     idbSetLogs('0', {incomingRecord: {}, databaseRecord: {}, mergedRecord: {}});
     select.value = 0;
+    setMatchFilterLogs();
     disableElement(protectButton);
     showSnackbar({style: 'alert', text: `Ei hakutuloksia ID:lle ${escapeHtml(id)}`});
     console.log('This correlation id was not found in API/database');
@@ -515,6 +519,7 @@ export function setDataToIndexedDB(logs, sequence, id) {
   }
 
   sequenceInputField.value = '';
+  setMatchFilterLogs(refactorLogs);
 
   select.dispatchEvent(new Event('change'));
 

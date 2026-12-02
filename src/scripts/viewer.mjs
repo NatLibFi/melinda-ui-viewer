@@ -7,6 +7,7 @@
 import {checkFile} from '/scripts/fileHandling.mjs';
 import {doIndexedDbCheck} from '/scripts/indexedDB.mjs';
 import '/scripts/searchModal.mjs';
+import {initMatchFilter} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {disableElement} from '/shared/scripts/elements.js';
@@ -28,6 +29,7 @@ window.initialize = function () {
   select.innerHTML = '';
   disableElement(select);
   addToolbarEventListeners();
+  initMatchFilter();
   parseUrlParameters();
   doIndexedDbCheck();
   addFileDialogEventListeners();
