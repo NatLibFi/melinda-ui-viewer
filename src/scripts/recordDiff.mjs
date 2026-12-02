@@ -7,9 +7,11 @@
 //
 // compareRecords(incomingRecord, melindaRecord) returns {rows, summary}.
 //
-// rows: one row per field pair, in Melinda's field order. A field found only
-// in the incoming record goes after the field its previous incoming field is
-// paired with, so it stays next to its neighbours:
+// rows: one row per field pair, in tag order (as @natlibfi/marc-record
+// sortFields: LDR first, then the numeric tags, SID, LOW, CAT and the other
+// letter tags last). Within a tag, in Melinda's field order: a field found
+// only in the incoming record goes after the field its previous incoming field
+// is paired with, so it stays next to its neighbours:
 //
 //    {
 //      tag,
@@ -20,20 +22,28 @@
 //      parts: {incoming, melinda}   // only when status is 'changed'
 //    }
 //
-// The leader is compared as a field with the tag LDR.
+// The leader is compared as a field with the tag LDR. Positions that are
+// computed or set when the record is saved are not compared: leader 00-04
+// (record length) and 12-16 (base address of data), and 008/00-06 (date
+// entered on file and type of date). A field that differs only there is the same.
 //
 // How fields are paired, tag by tag:
 //    1. identical fields
 //    2. the most similar remaining fields: a control field pairs with the
 //       control field of the same tag; a data field pairs only when at least
-//       40 % of the words of the shorter field are in the other one, so two
+//       40 % of the words of the shorter field are in the other one (words of
+//       the data subfields only, not of $0-$9), so two
 //       different identifiers in 035 stay as two separate fields, but a short
 //       100 'Seeck, Max.' pairs with 100 'Seeck, Max, $d 1985- $e kirjoittaja.'
+//       Some fields pair only when they mean the same kind of thing (canPair):
+//       264 ind2 is the function (publication, copyright...), so 264 #4 never
+//       pairs with 264 #1; 6XX ind2 is the thesaurus, and with ind2 7 the
+//       thesaurus is in $2, so 650 #7 $2 yso/fin never pairs with $2 yso/swe
 //    3. the rest exist only in one record
 //
 // parts of a changed field tell which parts differ:
 //    - control field (LDR, 008): {positions: Set of the character indexes that differ}
-//    - data field: {indicators: boolean, subfields: [{subfield, mark, words}]}
+//    - data field: {indicators: [ind1 differs, ind2 differs], subfields: [{subfield, mark, words}]}
 //      mark 'none': the same subfield is in the other record
 //      mark 'whole': the subfield is only in this record
 //      mark 'words': the other record has the same code with another value;
@@ -49,6 +59,14 @@ export const MELINDA_INTERNAL_TAGS = ['CAT', 'LOW', 'SID', '884'];
 
 const MIN_SHARED_WORDS = 0.4;
 
+// Character positions that are computed or set on saving, or not worth highlighting
+// https://www.loc.gov/marc/bibliographic/bdleader.html, https://www.loc.gov/marc/bibliographic/bd008.html
+const IGNORED_POSITIONS = {
+  LDR: new Set([0, 1, 2, 3, 4, 12, 13, 14, 15, 16]),
+  '008': new Set([0, 1, 2, 3, 4, 5, 6])
+};
+const NO_POSITIONS = new Set();
+
 
 export function compareRecords(incomingRecord, melindaRecord) {
   const incomingFields = recordToFields(incomingRecord);
@@ -63,7 +81,7 @@ export function compareRecords(incomingRecord, melindaRecord) {
   const sortedRows = rows
     .map(row => ({...row, noise: getNoise(row.tag), parts: row.status === 'changed' ? diffField(row.incoming.field, row.melinda.field) : undefined}))
     .map(addPosition(rows))
-    .sort((x, y) => x.position - y.position)
+    .sort((x, y) => compareTags(x.tag, y.tag) || x.position - y.position)
     .map(({incoming, melinda, position, ...row}) => ({...row, incoming: incoming?.field ?? null, melinda: melinda?.field ?? null}));
 
   return {rows: sortedRows, summary: summarize(sortedRows)};
@@ -128,6 +146,37 @@ function addPosition(rows) {
   };
 }
 
+// The tag order of @natlibfi/marc-record (marcFieldSort.js sortByTag)
+const SPECIAL_TAG_ORDER = {LDR: '000', STA: '001.1', SID: '999.1', LOW: '999.2', CAT: '999.3', HLI: '999.4'};
+
+function compareTags(a, b) {
+  const order = tag => SPECIAL_TAG_ORDER[tag] ?? (isNaN(Number(tag)) ? '999.9' : tag);
+  const [orderA, orderB] = [order(a), order(b)];
+  return orderA < orderB ? -1 : orderA > orderB ? 1 : 0;
+}
+
+// Two data fields of the same tag that may pair at all:
+// - 264: the same ind2, the function (https://www.loc.gov/marc/bibliographic/bd264.html)
+// - 6XX: the same ind2, the thesaurus, and with ind2 7 the same $2, the source of the
+//   term (https://www.loc.gov/marc/bibliographic/bd6xx.html)
+function canPair(a, b) {
+  const ind2 = field => field.ind2 ?? ' ';
+
+  if (a.tag === '264') {
+    return ind2(a) === ind2(b);
+  }
+
+  if (a.tag.startsWith('6')) {
+    return ind2(a) === ind2(b) && (ind2(a) !== '7' || source(a) === source(b));
+  }
+
+  return true;
+
+  function source(field) {
+    return field.subfields.filter(sf => sf.code === '2').map(sf => sf.value.trim().toLowerCase()).join('|');
+  }
+}
+
 function getNoise(tag) {
   if (IDENTIFIER_TAGS.includes(tag)) {
     return 'identifier';
@@ -140,7 +189,8 @@ function getNoise(tag) {
 
 function fieldKey(field) {
   if (!field.subfields) {
-    return `${field.tag} ${field.value}`;
+    const ignored = IGNORED_POSITIONS[field.tag] ?? NO_POSITIONS;
+    return `${field.tag} ${[...field.value ?? ''].filter((_, index) => !ignored.has(index)).join('')}`;
   }
   return `${field.tag}${field.ind1}${field.ind2}${field.subfields.map(sf => `$${sf.code}${sf.value}`).join('')}`;
 }
@@ -148,6 +198,10 @@ function fieldKey(field) {
 function similarity(a, b) {
   if (!a.subfields || !b.subfields) {
     return a.subfields || b.subfields ? 0 : 1;
+  }
+
+  if (!canPair(a, b)) {
+    return 0;
   }
 
   const aWords = words(a);
@@ -161,8 +215,13 @@ function similarity(a, b) {
   const bSubfields = new Set(b.subfields.map(sf => sf.code + sf.value));
   return (a.subfields.filter(sf => bSubfields.has(sf.code + sf.value)).length * 10) + shared;
 
+  // Only the data subfields (letter codes): the control subfields $0-$9 (authority ids, source,
+  // provenance, local data) are the same in many fields, so 653 $a ilmastonsuojelu $7 Ennakkotieto
+  // does not pair with 653 $a ennakointi $7 Ennakkotieto
   function words(field) {
-    return field.subfields.flatMap(sf => sf.value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+    return field.subfields
+      .filter(sf => !(/^\d$/u).test(sf.code))
+      .flatMap(sf => sf.value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
   }
 }
 
@@ -171,10 +230,11 @@ function similarity(a, b) {
 
 function diffField(a, b) {
   if (!a.subfields || !b.subfields) {
-    return {incoming: diffValue(a.value, b.value), melinda: diffValue(b.value, a.value)};
+    const ignored = IGNORED_POSITIONS[a.tag] ?? NO_POSITIONS;
+    return {incoming: diffValue(a.value, b.value, ignored), melinda: diffValue(b.value, a.value, ignored)};
   }
 
-  const indicators = a.ind1 !== b.ind1 || a.ind2 !== b.ind2;
+  const indicators = [a.ind1 !== b.ind1, a.ind2 !== b.ind2];
   const {incoming, melinda} = diffSubfields(a.subfields, b.subfields);
 
   return {
@@ -183,10 +243,10 @@ function diffField(a, b) {
   };
 }
 
-function diffValue(value = '', other = '') {
+function diffValue(value = '', other = '', ignored = new Set()) {
   const positions = new Set();
   for (let i = 0; i < Math.max(value.length, other.length); i++) {
-    if (value[i] !== other[i]) {
+    if (value[i] !== other[i] && !ignored.has(i)) {
       positions.add(i);
     }
   }

@@ -121,10 +121,11 @@ function createRow(row, side) {
     return div;
   }
 
-  const inds = span('inds', `${blank(field.ind1)}${blank(field.ind2)}`);
-  if (parts?.indicators) {
-    inds.classList.add(mark);
-  }
+  // Only the indicator that differs is marked
+  const inds = span('inds');
+  [field.ind1, field.ind2].forEach((indicator, index) => {
+    inds.append(parts?.indicators[index] ? span(mark, blank(indicator)) : blank(indicator));
+  });
   div.append(inds);
 
   const subfields = parts ? parts.subfields : field.subfields.map(subfield => ({subfield, mark: 'none'}));
