@@ -17,6 +17,11 @@ test('preference A is the incoming record, B the Melinda record, none is no merg
   assert.deepEqual([...matchLogGroups(log(result(undefined)))], ['noMerge']);
 });
 
+test('preference value true (no winner was found) is a merge based on the Melinda record', () => {
+  const noWinner = {action: 'merge', preference: {name: 'both records passed all tests, but no winner was found', value: true}};
+  assert.deepEqual([...matchLogGroups(log(noWinner))], ['melinda']);
+});
+
 test('a log with several results is in every group of its results', () => {
   assert.deepEqual([...matchLogGroups(log(result('A'), result(undefined)))].sort(), ['incoming', 'noMerge']);
 });

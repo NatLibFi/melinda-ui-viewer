@@ -13,8 +13,11 @@
 // 1. The match group:
 //   noMatch   no matching Melinda record (matchResult is empty)
 //   incoming  Yhdistäessä pohjana: Sisääntuleva    (preference.value 'A')
-//   noMerge   Yhdistäessä pohjana: Ei yhdistetä    (no preference)
-//   melinda   Yhdistäessä pohjana: Melinda-tietue  (preference.value 'B')
+//   noMerge   Yhdistäessä pohjana: Ei yhdistetä    (no preference value)
+//   melinda   Yhdistäessä pohjana: Melinda-tietue  (any other value: 'B', or true
+//             when "both records passed all tests, but no winner was found" and
+//             the merge is based on the Melinda record)
+// The record info (searchLog.mjs) shows Yhdistäessä pohjana with the same rule.
 // A log with several match results is in every group one of them is in.
 //
 // 2. Useita osumia: more than one matching Melinda record, that is several
@@ -72,10 +75,18 @@ export function matchLogGroups(log) {
     return new Set(['noMatch']);
   }
 
-  return new Set(results.map(result => {
-    const value = result?.preference?.value;
-    return value === 'A' ? 'incoming' : value === 'B' ? 'melinda' : 'noMerge';
-  }));
+  return new Set(results.map(matchResultBase));
+}
+
+// The record a merge of one match result would be based on: 'incoming', 'melinda' or 'noMerge'
+export function matchResultBase(result) {
+  const value = result?.preference?.value;
+
+  if (value === undefined) {
+    return 'noMerge';
+  }
+
+  return value === 'A' ? 'incoming' : 'melinda';
 }
 
 // True when the log has more than one matching Melinda record

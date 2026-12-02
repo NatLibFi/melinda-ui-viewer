@@ -11,7 +11,7 @@ import {escapeHtml} from '/scripts/htmlUtils.mjs';
 import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
 import {clearMergeHighlight, showMergeHighlight} from '/scripts/mergeHighlight.mjs';
 import {setLastSearched} from '/scripts/searchModal.mjs';
-import {setMatchFilterLogs} from '/scripts/matchFilter.mjs';
+import {matchResultBase, setMatchFilterLogs} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
@@ -423,7 +423,6 @@ function getMergeCandidateInfo(data) {
   const id = data?.candidate?.id;
   const probability = data?.probability;
   const action = data?.action !== false ? data.action : 'Ei yhdistetä';
-  const preferenceRecord = data?.preference?.value;
   const preference = data?.preference !== false ? data.preference.name : data?.message;
   const matcherReports = data?.matcherReports;
 
@@ -431,7 +430,7 @@ function getMergeCandidateInfo(data) {
     createInfo('Melinda-ID', id),
     createInfo('Käypäisyys', `${probability * 100}%`),
     createInfo('Yhdistämistapa', action),
-    createInfo('Yhdistäessä pohjana', preferenceRecord === undefined ? 'Ei yhdistetä' : preferenceRecord === 'A' ? 'Sisääntuleva' : 'Melinda-tietue'),
+    createInfo('Yhdistäessä pohjana', {incoming: 'Sisääntuleva', melinda: 'Melinda-tietue', noMerge: 'Ei yhdistetä'}[matchResultBase(data)]),
     createInfo('Peruste', preference),
     matcherReports.length > 0
       ? createInfoHtml('Vastaavuusraportit', createTextList(matcherReports, formatMatchReport))
