@@ -52,7 +52,7 @@
 //      mark 'none': the same subfield is in the other record
 //      mark 'whole': the subfield is only in this record
 //      mark 'words': the other record has the same code with another value;
-//                    words is [{text, differs}] split at whitespace
+//                    words is [{text, differs}]: words, whitespace and punctuation marks
 //
 // noise: fields that always differ (001, 003, 005) or exist only in Melinda
 // (CAT, LOW, SID, 884). They are not counted in the summary.
@@ -444,8 +444,10 @@ function diffSubfields(a, b) {
   }
 }
 
+// Words, runs of whitespace and each punctuation mark on its own, so 'Anna.' and 'Anna,'
+// differ only in the '.' and ','
 function tokens(text) {
-  return text.split(/(\s+)/u).filter(Boolean);
+  return text.match(/[\p{L}\p{N}\p{M}]+|\s+|[^\p{L}\p{N}\p{M}\s]/gu) ?? [];
 }
 
 // Longest common subsequence: [{op: 'same' | 'a' | 'b', item}]

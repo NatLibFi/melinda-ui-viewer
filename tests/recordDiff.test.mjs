@@ -45,6 +45,34 @@ describe('compareRecords with a match log', () => {
     assert.deepEqual(marked(f245.parts, 'melinda'), ['a:sports|resert']);
   });
 
+  test('punctuation that differs is marked alone, not with its word', () => {
+    const incoming = {fields: [field('100', '1', ' ', [['a', 'James, Anna.']]), field('240', '1', '4', [['a', 'The book smugglers'], ['l', 'Suomi']])]};
+    const melinda = {fields: [field('100', '1', ' ', [['a', 'James, Anna,'], ['e', 'kirjoittaja.']]), field('240', '1', '4', [['a', 'The book smugglers.'], ['l', 'Suomi']])]};
+    const [f100, f240] = compareRecords(incoming, melinda).rows;
+    assert.deepEqual(marked(f100.parts), ['a:.']);
+    assert.deepEqual(marked(f100.parts, 'melinda'), ['a:,', 'e=kirjoittaja.']);
+    assert.deepEqual(marked(f240.parts), ['a:']);
+    assert.deepEqual(marked(f240.parts, 'melinda'), ['a:.']);
+  });
+
+  test('each special character that differs is marked alone: : ! ? ; / ( ) [ ] = + - " \' & *', () => {
+    ['.', ',', ':', '!', '?', ';', '/', '(', ')', '[', ']', '=', '+', '-', '"', '\'', '&', '*'].forEach(mark => {
+      const incoming = {fields: [field('245', '1', '0', [['a', 'Hello world']])]};
+      const melinda = {fields: [field('245', '1', '0', [['a', `Hello${mark} world${mark}`]])]};
+      const [f245] = compareRecords(incoming, melinda).rows;
+      assert.deepEqual(marked(f245.parts), ['a:'], mark);
+      assert.deepEqual(marked(f245.parts, 'melinda'), [`a:${mark}|${mark}`], mark);
+    });
+  });
+
+  test('a special character that changes into another is marked alone', () => {
+    const incoming = {fields: [field('245', '1', '0', [['a', 'Mitä nyt? :']])]};
+    const melinda = {fields: [field('245', '1', '0', [['a', 'Mitä nyt! /']])]};
+    const [f245] = compareRecords(incoming, melinda).rows;
+    assert.deepEqual(marked(f245.parts), ['a:?|:']);
+    assert.deepEqual(marked(f245.parts, 'melinda'), ['a:!|/']);
+  });
+
   test('a subfield found in one record only is marked whole', () => {
     const [f300] = rowsOf('300');
     assert.deepEqual(marked(f300.parts), []);
