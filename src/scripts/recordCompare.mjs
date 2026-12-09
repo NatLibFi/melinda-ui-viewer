@@ -1,4 +1,4 @@
-import {compareRecords} from '/scripts/recordDiff.mjs';
+import {compareRecords, markRuns} from '/scripts/recordDiff.mjs';
 
 //****************************************************************************//
 //                                                                            //
@@ -154,7 +154,7 @@ function createRow(row, side) {
     } else if (subfieldMark === 'words') {
       element.append(code, value);
       element.classList.add(`match-compare-changed-${side}`);
-      words.forEach(({text, differs}) => value.append(differs ? span(mark, text) : text));
+      markRuns(words).forEach(({text, differs}) => value.append(differs ? span(mark, text) : text));
     } else {
       element.append(code, value);
       value.textContent = subfield.value;

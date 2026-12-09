@@ -1,7 +1,7 @@
 import {describe, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {compareRecords} from '../src/scripts/recordDiff.mjs';
+import {compareRecords, markRuns} from '../src/scripts/recordDiff.mjs';
 
 // Match compare mode of the match log view: the diff of the incoming record
 // and the matching Melinda record (src/scripts/recordDiff.mjs).
@@ -226,5 +226,25 @@ describe('compareRecords edge cases', () => {
     const result = compareRecords(incoming, melinda);
     assert.deepEqual(result.rows.map(row => `${row.status}:${row.incoming?.subfields[0].value}>${row.melinda?.subfields[0].value}`),
       ['same:koirat>koirat', 'changed:kissat>kissat.']);
+  });
+});
+
+describe('markRuns', () => {
+  const runs = (incoming, melinda) => {
+    const [row] = compareRecords({fields: [field('260', ' ', ' ', [['a', incoming]])]}, {fields: [field('260', ' ', ' ', [['a', melinda]])]}).rows;
+    return markRuns(row.parts.melinda.subfields[0].words).filter(run => run.differs).map(run => run.text);
+  };
+
+  test('whitespace at the ends of a mark is not marked', () => {
+    assert.deepEqual(runs('Helsinki', 'Helsinki :'), [':']);
+    assert.deepEqual(runs('Sanoma', 'Sanoma Magazines ,'), ['Magazines ,']);
+  });
+
+  test('words that differ with only whitespace between them are one mark', () => {
+    assert.deepEqual(runs('Nintendo Switch Sports Resort', 'Nintendo Switch sports resert'), ['sports resert']);
+  });
+
+  test('marks separated by a word that is the same stay apart', () => {
+    assert.deepEqual(runs('Helsinki Sanoma Oy 1982', 'Espoo Sanoma Oy 1983'), ['Espoo', '1983']);
   });
 });

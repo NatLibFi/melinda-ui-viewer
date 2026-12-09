@@ -52,7 +52,8 @@
 //      mark 'none': the same subfield is in the other record
 //      mark 'whole': the subfield is only in this record
 //      mark 'words': the other record has the same code with another value;
-//                    words is [{text, differs}]: words, whitespace and punctuation marks
+//                    words is [{text, differs}]: words, whitespace and punctuation marks.
+//                    markRuns(words) joins them into the runs to mark
 //
 // noise: fields that always differ (001, 003, 005) or exist only in Melinda
 // (CAT, LOW, SID, 884). They are not counted in the summary.
@@ -363,6 +364,33 @@ function similarity(a, b) {
   }
 }
 
+
+// The words of a changed subfield as runs: the words that differ next to each other, or with only
+// whitespace between them, are one mark ('sports resert'); whitespace at the ends of a mark is not
+// marked ('Helsinki :' marks ':', not ' :')
+export function markRuns(words) {
+  const isSpace = text => (/^\s+$/u).test(text);
+  const differs = words.map(({text, differs: wordDiffers}, index) => wordDiffers && !isSpace(text) || isSpace(text) && between(index));
+  const runs = [];
+
+  words.forEach(({text}, index) => {
+    const last = runs.at(-1);
+    if (last?.differs === differs[index]) {
+      last.text += text;
+      return;
+    }
+    runs.push({text, differs: differs[index]});
+  });
+
+  return runs;
+
+  // Whitespace between two words that differ
+  function between(index) {
+    const previous = words.slice(0, index).findLast(word => !isSpace(word.text));
+    const next = words.slice(index + 1).find(word => !isSpace(word.text));
+    return Boolean(previous?.differs && next?.differs);
+  }
+}
 
 //****************************************************************************//
 
