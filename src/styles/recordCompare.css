@@ -148,6 +148,12 @@
     font-weight: var(--font-weight-bold);
   }
 
+  /* Control fields (LDR, 008) are read by character position: no padding, so the positions */
+  /* stay in line with the other record                                                     */
+  .row > .value > :is(.match-compare-mark-incoming, .match-compare-mark-melinda) {
+    padding-inline: 0;
+  }
+
   .match-compare-changed-incoming {
     border-radius: 2px;
     background-color: var(--style-color-success-20);

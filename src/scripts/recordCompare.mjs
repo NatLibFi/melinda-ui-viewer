@@ -113,10 +113,19 @@ function createRow(row, side) {
   if (!field.subfields) {
     div.append(span('inds', '  '));
     const value = span('value');
+    // Each run of characters that differ is one mark
+    const runs = [];
     [...field.value ?? ''].forEach((char, index) => {
       const text = char === ' ' ? '#' : char;
-      value.append(parts?.positions.has(index) ? span(mark, text) : text);
+      const differs = Boolean(parts?.positions.has(index));
+      const last = runs.at(-1);
+      if (last?.differs === differs) {
+        last.text += text;
+        return;
+      }
+      runs.push({text, differs});
     });
+    runs.forEach(({text, differs}) => value.append(differs ? span(mark, text) : text));
     div.append(value);
     return div;
   }
