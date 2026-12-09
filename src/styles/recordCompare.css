@@ -11,7 +11,7 @@
 /*   Changed field      yellow background, the differing parts marked          */
 /*   Only incoming      green background, gap in the Melinda record            */
 /*   Only Melinda       blue background, gap in the incoming record            */
-/*   Marks              green (incoming) and blue (Melinda)                     */
+/*   Marks              light green (incoming) and blue (Melinda), bold black   */
 /*   Noise              001, 003, 005 and CAT, LOW, SID, 884 dimmed             */
 /* ---------------------------------------------------------------------------- */
 
@@ -134,12 +134,16 @@
 
   .match-compare-mark-incoming {
     border-radius: 2px;
-    background-color: var(--style-color-success-60);
+    background-color: var(--style-color-success-40);
+    color: var(--color-primary-black);
+    font-weight: var(--font-weight-bold);
   }
 
   .match-compare-mark-melinda {
     border-radius: 2px;
-    background-color: var(--style-color-primary-60);
+    background-color: var(--style-color-primary-40);
+    color: var(--color-primary-black);
+    font-weight: var(--font-weight-bold);
   }
 
   .match-compare-changed-incoming {
