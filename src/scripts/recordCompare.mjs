@@ -133,16 +133,21 @@ function createRow(row, side) {
   subfields.forEach(({subfield, mark: subfieldMark, words}) => {
     const element = span('subfield');
     const value = span('value');
-
-    element.append(span('code', subfield.code), value);
+    const code = span('code', subfield.code);
 
     if (subfieldMark === 'whole') {
-      element.classList.add(mark);
+      // A subfield only in this record: the mark is inside the subfield, so the line break
+      // before the subfield (commons recordCard.css, subfield::before) is not inside the mark
+      const marked = span(mark);
+      marked.append(code, value);
+      element.append(marked);
       value.textContent = subfield.value;
     } else if (subfieldMark === 'words') {
+      element.append(code, value);
       element.classList.add(`match-compare-changed-${side}`);
       words.forEach(({text, differs}) => value.append(differs ? span(mark, text) : text));
     } else {
+      element.append(code, value);
       value.textContent = subfield.value;
     }
 

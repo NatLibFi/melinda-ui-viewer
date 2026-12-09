@@ -134,6 +134,7 @@
 
   .match-compare-mark-incoming {
     border-radius: 2px;
+    padding-inline: 5px;
     background-color: var(--style-color-success-40);
     color: var(--color-primary-black);
     font-weight: var(--font-weight-bold);
@@ -141,6 +142,7 @@
 
   .match-compare-mark-melinda {
     border-radius: 2px;
+    padding-inline: 5px;
     background-color: var(--style-color-primary-40);
     color: var(--color-primary-black);
     font-weight: var(--font-weight-bold);
