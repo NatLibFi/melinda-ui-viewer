@@ -1,4 +1,4 @@
-FROM node:26-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 WORKDIR /home/node
 
 COPY --chown=node:node . build
@@ -8,7 +8,7 @@ RUN apk add -U --no-cache --virtual .build-deps git sudo \
   && sudo -u node sh -c 'cp -r build/dist/* build/package.json build/package-lock.json .' \
   && sudo -u node sh -c 'npm i --ignore-scripts --omit=dev'
 
-FROM node:26-alpine
+FROM node:26.15.1-alpine
 CMD ["/usr/local/bin/node", "index.js"]
 WORKDIR /home/node
 USER node
