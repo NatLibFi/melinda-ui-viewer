@@ -1,12 +1,17 @@
 import httpStatus from 'http-status';
-import {generateAuthorizationHeader} from '@natlibfi/melinda-commons';
+import {createLogger, generateAuthorizationHeader} from '@natlibfi/melinda-commons';
 import {generateJwtToken} from '@natlibfi/passport-melinda-jwt';
 import {Router} from 'express';
-import {createLogger} from '@natlibfi/melinda-backend-commons';
 import {sanitizeString} from '../../services/authService.js';
 import {handleError} from '../routerUtils/routerUtils.js';
 
-export function createAuthRouter(passport, jwtOptions) {
+/**
+ * @param {Passport} passport - passport with the 'jwt' strategy registered
+ * @param {object} jwtOptions - options for generateJwtToken
+ * @param {Function|Function[]} credentialsAuth - middleware that checks the Basic
+ *   credentials and sets req.user to the user object (see createCredentialsAuth)
+ */
+export function createAuthRouter(passport, jwtOptions, credentialsAuth) {
   const logger = createLogger();
   //expected cookie name for jwt token is from passport-melinda-jwt-js cookieExtractor function,
   //set to be used in app.js MelindaJwtStrategy jwtFromRequest
@@ -16,7 +21,7 @@ export function createAuthRouter(passport, jwtOptions) {
 
   return new Router()
     .post('/getBaseToken', getBaseToken)
-    .get('/verifyBasic', passport.authenticate('melinda', {session: false}), verifyBasic)
+    .get('/verifyBasic', credentialsAuth, verifyBasic)
     .get('/verifyJwt', passport.authenticate('jwt', {session: false}), verifyJwt)
     .get('/logout', passport.authenticate('jwt', {session: false}), logout)
     .use(handleError);
@@ -24,7 +29,7 @@ export function createAuthRouter(passport, jwtOptions) {
   function getBaseToken(req, res) {
     const {username, password} = req.body;
     if (!username || !password) {
-      res.status(500).json({error: 'username or password malformed or missing'});
+      res.status(400).json({error: 'username or password malformed or missing'});
       return;
     }
     try {
@@ -41,7 +46,7 @@ export function createAuthRouter(passport, jwtOptions) {
     logger.info('auth/ - verifyBasic');
     const {displayName, id, authorization, emails} = req.user;
     const token = generateJwtToken({displayName, id, authorization, emails}, jwtOptions);
-    res.cookie(cookieNames.userToken, token, {httpOnly: true, SameSite: 'None', secure: process.env.NODE_ENV === 'production', maxAge: getCookieMaxAge()});
+    res.cookie(cookieNames.userToken, token, getCookieOptions());
     res.status(httpStatus.OK).json(req.user);
   }
 
@@ -49,7 +54,7 @@ export function createAuthRouter(passport, jwtOptions) {
     logger.info('auth/ - verifyJwt');
     const {displayName, id, authorization, emails} = req.user;
     const token = generateJwtToken({displayName, id, authorization, emails}, jwtOptions);
-    res.cookie(cookieNames.userToken, token, {httpOnly: true, SameSite: 'None', secure: process.env.NODE_ENV === 'production', maxAge: getCookieMaxAge()});
+    res.cookie(cookieNames.userToken, token, getCookieOptions());
     res.status(httpStatus.OK).json(req.user);
   }
 
@@ -62,13 +67,20 @@ export function createAuthRouter(passport, jwtOptions) {
     res.redirect('/');
   }
 
+  // sameSite 'lax' is what browsers already applied: the previous
+  // `SameSite: 'None'` key was never read by Express (the option is
+  // `sameSite`), and the viewer only uses the cookie same-site.
+  function getCookieOptions() {
+    return {httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: getCookieMaxAge()};
+  }
+
   function getCookieMaxAge() {
     //set required data to cookie with proper options
     const isInProduction = process.env.NODE_ENV === 'production';
     //cookie age in hours
     const cookieAgeDevelopment = 12;
     const cookieAgeProduction = 9;
-    const cookieAge = getHoursInMilliSeconds(isInProduction ? cookieAgeDevelopment : cookieAgeProduction);
+    const cookieAge = getHoursInMilliSeconds(isInProduction ? cookieAgeProduction : cookieAgeDevelopment);
 
     return cookieAge;
 

@@ -1,0 +1,60 @@
+{{!-- Site footer (melinda-ui-commons siteFooter.css), full width like the header, with the content of the old commons footer (partials/footer.hbs).
+  Melinda style: Melinda logo and the National Library identifier banner; Kansalliskirjasto style: National Library
+  logo, no banner. External links: target _blank, a visually hidden note and the external link icon inside
+  .icon-link-text (iconLink.css). --}}
+<footer class="site-footer footer-full-width">
+  <div class="site-footer-main inverse">
+    <div class="site-footer-sections">
+      <div class="site-footer-section">
+        <a class="site-footer-logo" href="/" data-style-only="melinda"><img src={{ shared "/images/logo-melinda-text-vertical-white-cropped.png" }} alt="Melinda, etusivu"></a>
+        <a class="site-footer-logo" href="https://www.kansalliskirjasto.fi" data-style-only="kansalliskirjasto"><img src={{ shared "/images/logo-natlib-centered-white-cropped.png" }} alt="Kansalliskirjasto"></a>
+        <dl class="site-footer-contact">
+          <div><dt>Sähköposti:</dt><dd><a class="link" href="mailto:melinda-posti@helsinki.fi">melinda-posti@helsinki.fi</a></dd></div>
+          <div><dt>Postiosoite:</dt><dd>Kansalliskirjasto<br>Melinda<br>PL 15<br>00014 Helsingin yliopisto</dd></div>
+        </dl>
+      </div>
+      <section class="site-footer-section site-footer-section-wide" aria-labelledby="footerAbout">
+        <h2 class="site-footer-heading" id="footerAbout">Melinda</h2>
+        <p class="site-footer-text">Melinda kokoaa kirjastoaineistoja kuvailevat metatiedot yhteen paikkaan. Melinda on järjestelmäriippumaton: kirjastot kuvailevat aineistonsa yhteiseen tietokantaan Melindan tarjoamassa työympäristössä. Metatiedoista kootaan kaikkien suomalaisten kirjastojen yhteinen metatietovaranto. Voit hakea tietoja Melindan yhteisestä tietokannasta Melinda-OPACista.</p>
+        <ul class="site-footer-links">
+          <li><a class="link icon-link" href="https://www.kansalliskirjasto.fi/fi/palvelut/melinda" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Lisätietoa Melindasta <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kansalliskirjasto.fi/sv/tjanster/melinda" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Om Melinda på svenska <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kansalliskirjasto.fi/en/services/melinda" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">About Melinda in English <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+        </ul>
+      </section>
+      <nav class="site-footer-section" aria-labelledby="footerServices">
+        <h2 class="site-footer-heading" id="footerServices">Palvelut</h2>
+        <ul class="site-footer-links">
+          <li><a class="link icon-link" href="https://melinda.kansalliskirjasto.fi"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Melinda-OPAC</span></a></li>
+          <li><a class="link icon-link" href="https://cyrillux.melinda.kansalliskirjasto.fi"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Cyrillux</span></a></li>
+          <li><a class="link icon-link" href="https://ui.melinda.kansalliskirjasto.fi/muuntaja"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Muuntaja</span></a></li>
+        </ul>
+      </nav>
+      <nav class="site-footer-section" aria-labelledby="footerLinks">
+        <h2 class="site-footer-heading" id="footerLinks">Linkit</h2>
+        <ul class="site-footer-links">
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/CID9Ag" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Melindan asiakaswiki <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/OYMrC" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Melinda-sanasto <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/TIL9Ag" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Usein kysyttyä <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/pages/viewrecentblogposts.action?key=melinda" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Melindan blogi <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/xID9Ag" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Kansallinen metatietovaranto -hanke <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/_TKOBQ" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Tietosuojailmoitukset <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+          <li><a class="link icon-link" href="https://www.kiwi.fi/x/r4LzDw" target="_blank" rel="noopener noreferrer"><i class="fa-regular fa-arrow-right icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Saavutettavuusselostukset <span class="visually-hidden">(avautuu uuteen välilehteen)</span><i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i></span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="natlib-identifier inverse" data-style-only="melinda">
+    <a class="natlib-identifier-logo" href="https://www.kansalliskirjasto.fi" target="_blank" rel="noopener noreferrer">
+      <img src={{ shared "/images/logo-natlib-centered-white-cropped.png" }} alt="Kansalliskirjasto (avautuu uuteen välilehteen)">
+    </a>
+    <div class="natlib-identifier-content">
+      <p class="natlib-identifier-text">Palvelun tarjoaa Kansalliskirjasto</p>
+      <a class="link-l link-external" href="https://www.kansalliskirjasto.fi" target="_blank" rel="noopener noreferrer">
+        kansalliskirjasto.fi
+        <span class="visually-hidden">(avautuu uuteen välilehteen)</span>
+        <i class="fa-regular fa-arrow-up-right-from-square link-external-icon" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</footer>

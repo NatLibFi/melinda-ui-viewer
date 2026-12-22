@@ -1,82 +1,156 @@
-<!-- [Viewer toolbar (toolbar.hbs)] -->
+<!-- [Viewer log actions (toolbar.hbs)] -->
+<!-- Commons toolbar (compact) under the search band. Turvaa sekvenssi and Jaa linkki are instant actions, -->
+<!-- the others open a dropdown (the grey area) that can be pinned. The search form is in searchBand.hbs.  -->
 
-<div id="viewerTools" class="tools toolbar">
+<div id="viewerActions" class="toolbar toolbar-compact log-toolbar">
 
-  <!-- Info text and icon are visible when viewer is set in reader mode -->
-  <div class="tools-wrapper">
-    <div id="readMode" class="read-mode" style="display: none">
-      <span class="material-icons icon-only">disabled_visible</span>
-      <div id="readModeInfo" class="read-mode-info">VIEWER ON LUKUNÄKYMÄSSÄ</div>
-    </div>
-    <button id="exit" class="material-icons tooltip icon-only" tooltip-text="Sulje näkymä" style="display: none"
-      onclick="return exitReaderMode(event)">logout</button>
+  <div class="toolbar-actions" role="group" aria-label="Lokin toiminnot">
+
+    <button id="protect" type="button" class="toolbar-action" onclick="return protect(event)" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-lock-open" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Turvaa sekvenssi</span>
+    </button>
+
+    <button id="share" type="button" class="toolbar-action" onclick="return copyLink(event)">
+      <span class="toolbar-action-icon"><i class="fa-regular fa-share-nodes" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Jaa linkki</span>
+    </button>
+
+    <button id="exportAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-download" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Lataa tiedosto</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <button id="importAction" type="button" class="toolbar-action">
+      <span class="toolbar-action-icon"><i class="fa-regular fa-upload" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Avaa tiedosto</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <button id="logInfoAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-circle-info" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Lokin lisätiedot</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
+    <!-- Not implemented yet: stays disabled (data-not-implemented keeps reader mode from enabling it) -->
+    <button id="commentsAction" type="button" class="toolbar-action" data-not-implemented disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-comments" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Kommentit</span>
+    </button>
+
+    <button id="deleteAction" type="button" class="toolbar-action" disabled>
+      <span class="toolbar-action-icon"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></span>
+      <span class="toolbar-action-text">Poista loki</span>
+      <span class="toolbar-action-icon icon-expand"><i class="fa-regular fa-chevron-down" aria-hidden="true"></i></span>
+    </button>
+
   </div>
 
-  <!-- Tools for searching and selecting a correlation id and sequence -->
-  <form class="toolbar flex-row highlight-border">
+  <div class="toolbar-dropdowns">
 
-    <div class="tools-wrapper">
-      <div class="select flex-column">
-        <label>Lokityyppi</label>
-        <select id="logType">
-          <option value="MERGE_LOG">Merge</option>
-          <option value="MATCH_LOG">Match</option>
-          <option value="EMPTY_LOG" hidden></option>
-        </select>
-      </div>
-      <button id="viewCorrelationIdsButton" type="button" class="material-icons tooltip icon-only"
-        tooltip-text="Etsi ID listasta" onclick="return openCorrelationIdListModal(event)">manage_search</button>
-    </div>
-
-    <div class="tools-wrapper">
-      <div class="flex-fill flex-column input">
-        <label>ID (correlation id)</label>
-        <input class="inputField uuidInput id-input" id="id" placeholder="00000000-0000-0000-0000-000000000000" />
-      </div>
-    </div>
-
-    <div class="tools-wrapper">
-      <div class="select flex-column sequence-container">
-        <label>Sekvenssi</label>
-        <div class="flex-row flex-fill">
-          <button id="previousSequence" class="material-icons tooltip navigate-button icon-only"
-            tooltip-text="Edellinen" onclick="return selectPrevious(event)" disabled="true">navigate_before</button>
-          <div class="select flex-column flex-fill sequence-select">
-            <select id="sequence" onchange="return loadLog(event)"></select>
+    {{#> localPartials/toolbarDropdown id="exportDropdown" header="Lataa tiedosto"}}
+      <p class="dropdown-text">Lataa lokeja (ID, sekvenssi ja tietueet) JSON-tiedostona omalle laitteellesi.
+        Näytettävän sekvenssin voi avata myöhemmin lukunäkymään toiminnolla Avaa tiedosto.</p>
+      <fieldset class="export-scope">
+        <legend>Ladattavat lokit</legend>
+        <div class="export-scope-options">
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="sequence" checked>
+                  <span></span>
+                </div>
+                Näytettävä sekvenssi
+              </label>
+            </div>
           </div>
-          <div class="flex-fill flex-column input">
-            <input id="sequenceInput" class="inputField" placeholder="000" maxlength="3" />
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="sequenceBoth">
+                  <span></span>
+                </div>
+                Näytettävä sekvenssi match- ja merge-lokista
+              </label>
+            </div>
           </div>
-          <button id="nextSequence" class="material-icons tooltip navigate-button icon-only" tooltip-text="Seuraava"
-            onclick="return selectNext(event)" disabled="true">navigate_next</button>
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="protected" aria-describedby="exportProtectedHint">
+                  <span></span>
+                </div>
+                Turvatut sekvenssit match- ja merge-lokista
+              </label>
+            </div>
+          </div>
+          <div class="form-field-container radio">
+            <div class="label-wrapper">
+              <label>
+                <div class="input-wrapper">
+                  <input type="radio" name="exportScope" value="all">
+                  <span></span>
+                </div>
+                Kaikki ID:n match- ja merge-lokit
+              </label>
+            </div>
+          </div>
+        </div>
+        <p id="exportProtectedHint" class="export-scope-hint">Turvatun merge-lokin match-loki ladataan aina mukaan.</p>
+      </fieldset>
+      <button id="export" type="button" class="icon-on-left" onclick="return downloadFile(event)" disabled>
+        <i class="fa-regular fa-download" aria-hidden="true"></i>Lataa tiedosto
+      </button>
+    {{/localPartials/toolbarDropdown}}
+
+    {{#> localPartials/toolbarDropdown id="importDropdown" header="Avaa tiedosto lukunäkymään"}}
+      <!-- File selection: the native file input is hidden, the Selaa button opens it. The button is named by -->
+      <!-- the label and Selaa, and described by the chosen file name (one line, full name in title).         -->
+      <div class="form-field-container small file-input">
+        <div class="label-wrapper">
+          <label id="fileUploadLabel" for="fileSelect">Lokitiedosto (.json tai .txt)</label>
+        </div>
+        <div class="file-input-row">
+          <input type="file" id="fileUpload" accept=".json, .txt" hidden>
+          <button id="fileSelect" type="button" class="alternate-blue" aria-labelledby="fileUploadLabel fileSelect"
+            aria-describedby="selectedFileName" onclick="return openFileBrowse(event)">Selaa</button>
+          <span id="selectedFileName" class="file-name" aria-live="polite">Ei valittua tiedostoa</span>
+          <button id="clearFileSelect" type="button" class="link icon-link link-button" onclick="return clearSelectedFile(event)"
+            hidden>
+            <i class="fa-light fa-xmark icon-link-icon" aria-hidden="true"></i><span class="icon-link-text">Poista valinta</span>
+          </button>
         </div>
       </div>
-      <button class="material-icons tooltip search-button icon-only" tooltip-text="Hae"
-        onclick="return doSearchPress(event)">search</button>
-      <button id="clearLogs" class="material-icons tooltip clear-logs-button icon-only" tooltip-text="Tyhjää haku"
-        onclick="return clearLogView(event)" disabled="true">backspace</button>
-    </div>
+      <button id="confirmUploadButton" type="button" class="icon-on-left" title="Valitse ensin tiedosto" onclick="return confirmUpload(event)" disabled>
+        <i class="fa-regular fa-upload" aria-hidden="true"></i>Avaa tiedosto
+      </button>
+      <ul class="dropdown-text">
+        <li>Tiedoston pääte on oltava .json tai .txt, ja tietueiden on oltava json-muodossa.</li>
+        <li>Tietueet avautuvat lukunäkymään, jossa niiden käsittelyä on rajoitettu.</li>
+      </ul>
+    {{/localPartials/toolbarDropdown}}
 
-  </form>
+    {{#> localPartials/toolbarDropdown id="logInfoDropdown" header="Lokin lisätiedot"}}
+      <div id="recordsInfo" class="records-info">
+        <div id="panelContent" class="info-panel-content">
+          <div id="infoCol1" class="panel-content-col"></div>
+          <div id="infoCol2" class="panel-content-col"></div>
+        </div>
+      </div>
+    {{/localPartials/toolbarDropdown}}
 
-  <!-- Tools for handling selected correlation id and/or sequence -->
-  <div class="tools-wrapper">
-    <div class="flex-row">
-      <button id="protect" class="material-icons tooltip icon-only" tooltip-text="Turvaa sekvenssi"
-        onclick="return protect(event)" disabled="true">lock_open</button>
-      <button id="delete" class="material-icons tooltip icon-only" tooltip-text="Poista loki." title="Vain yli 7 vrk vanhan lokin voi poistaa"
-        onclick="return openRemoveDialog(event)" disabled="true">delete</button>
-      <button id="share" class="material-icons tooltip icon-only" tooltip-text="Jaa linkki"
-        onclick="return copyLink(event)">share</button>
-      <button id="export" class="material-icons tooltip icon-only" tooltip-text="Lataa tiedosto" disabled="true"
-        onclick="return downloadFile(event)">file_download</button>
-      <button id="import" class="material-icons tooltip icon-only" tooltip-text="Avaa tiedosto"
-        onclick="return uploadFile(event)">file_upload</button>
-      <button id="showLogInfo" class="material-icons tooltip icon-only" tooltip-text="Näytä lokin lisätiedot"
-        onclick="return showLogInfo(event)">info_outline</button>
-      <button id="hideLogInfo" class="material-icons tooltip icon-only inverse" tooltip-text="Piilota lokin lisätiedot"
-        style="display:none" onclick="return hideLogInfo(event)">info</button>
-    </div>
+    {{#> localPartials/toolbarDropdown id="deleteDropdown" header="Poista loki"}}
+      <p id="deleteInfo" class="dropdown-text"></p>
+      <button id="delete" type="button" class="alternate-red icon-on-left" onclick="return confirmRemove(event)" disabled>
+        <i class="fa-regular fa-trash-can" aria-hidden="true"></i>Poista loki pysyvästi
+      </button>
+    {{/localPartials/toolbarDropdown}}
+
   </div>
 
 </div>

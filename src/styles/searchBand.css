@@ -1,0 +1,316 @@
+/* ---------------------------------------------------------------------------- */
+/* Search band (searchBand.hbs): the search form centred on a full-width band   */
+/* ---------------------------------------------------------------------------- */
+/* Commons components: layout section, form field containers, select, buttons,  */
+/* icon link and status banner. Local here: the row layout, the sequence        */
+/* stepper and the link button (commons has no stepper and no button styled as  */
+/* a link yet, see #11).                                                        */
+/* ---------------------------------------------------------------------------- */
+
+#viewer .search-band {
+  background-color: var(--style-color-primary-20);
+  padding-block: var(--spacing-32);   /* the side margin comes from .layout-container */
+}
+
+/* The filter row under the form has space of its own: less band below it */
+#viewer .search-band:has(.search-filter:not([hidden])) {
+  padding-bottom: var(--spacing-16);
+}
+
+/* The idle progress bar strip above the band gets the band colour */
+#progressbar {
+  --progress-bar-idle-color: var(--style-color-primary-20);
+}
+
+#viewerTools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-24);
+}
+
+/* One centred row, bottom aligned, wraps on narrow windows */
+#viewer .search-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--spacing-16) var(--spacing-24);
+  margin: 0;
+
+  & .form-field-container {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  & .label-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing-16);
+  }
+}
+
+#viewer .search-log-type {
+  flex: 0 0 10rem;
+}
+
+#viewer .search-id {
+  flex: 1 1 26rem;
+  max-width: 40rem;
+
+  & .input-wrapper,
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  & input {
+    font-family: var(--font-family-mono);
+  }
+}
+
+#viewer .search-form .search-sequence {
+  flex: 0 0 auto;
+  width: min-content;   /* the label above the stepper, not beside it */
+}
+
+/* Sequence stepper: < [select or input] > */
+#viewer .sequence-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+
+  & .input-wrapper {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 6rem;
+    margin: 0;
+  }
+
+  & select,
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding-inline: var(--spacing-12);
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+  }
+
+  /* Before a search the select is empty: only the input shows */
+  & #sequence:empty {
+    display: none;
+  }
+
+  & button {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    flex: 0 0 var(--spacing-40);
+    place-items: center;
+    width: var(--spacing-40);
+    height: var(--spacing-48);
+    border: 1px solid var(--style-color-primary);
+    border-radius: 4px;
+    background-color: var(--style-color-background);
+    color: var(--style-color-primary);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: var(--style-color-primary-20);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--style-color-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      border-color: var(--style-color-neutral-60);
+      color: var(--style-color-neutral-60);
+      cursor: default;
+    }
+  }
+}
+
+#viewer .search-buttons {
+  display: flex;
+  gap: var(--spacing-12);
+}
+
+/* Up to 600 px wide the ID field takes the whole row */
+@media (max-width: 600px) {
+  #viewer .search-id {
+    flex-basis: 100%;
+  }
+}
+
+/* ---------------------------------------------------------------------------- */
+/* Log filter (matchFilter.mjs): under the ID field                             */
+/* ---------------------------------------------------------------------------- */
+/* The link button, the chosen group as a commons filter tag with a clear       */
+/* button, the shown count, and a panel of commons radios that opens under the  */
+/* button. On wide windows the form is a grid so the filter is in a second row  */
+/* under the ID field; narrower, it takes a row of its own after the ID field.  */
+/* ---------------------------------------------------------------------------- */
+
+@media (min-width: 1100px) {
+  #viewer .search-form {
+    display: grid;
+    grid-template-columns: 10rem minmax(26rem, 40rem) auto auto;
+    justify-content: center;
+    align-items: end;
+  }
+
+  #viewer .search-form .search-filter {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+#viewer .search-filter[hidden] {
+  display: none;
+}
+
+#viewer .search-filter {
+  position: relative;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+#viewer .search-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-8) var(--spacing-16);
+  min-height: var(--spacing-32);
+}
+
+#viewer .search-filter-summary {
+  margin: 0 0 0 auto;
+  color: var(--style-color-primary);
+  font-size: var(--font-size-label-small);
+}
+
+/* border-box: the tag (2 px borders) is as tall as the row, so a chosen filter does not change the band height */
+#viewer .search-filter-tag {
+  box-sizing: border-box;
+  min-height: var(--spacing-32);
+  gap: var(--spacing-8);
+  background-color: var(--style-color-background);
+  cursor: default;
+}
+
+/* The text of the tag: .tag-wrapper gives its spans the icon size and padding */
+#viewer .search-filter-tag > span {
+  padding: 0;
+  font-size: inherit;
+}
+
+#viewer .search-filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-8);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* The round × of the filter tag: a button of its own, so it has a name and focus */
+#viewer .search-filter-clear {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+
+  & i {
+    padding: 0;
+    font-size: 12px;
+  }
+
+  &:hover {
+    border-color: var(--style-color-error);
+    background-color: var(--style-color-error);
+    color: var(--style-color-on-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--style-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+#viewer .search-filter-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--spacing-8));
+  left: 0;
+  box-sizing: border-box;
+  /* The two radio groups side by side; on a narrow window Osumien määrä wraps under Näytä sekvenssit */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-24) var(--spacing-48);
+  width: max-content;
+  max-width: calc(100vw - var(--spacing-32));
+  padding: var(--spacing-16) var(--spacing-24);
+  border: 1px solid var(--style-color-primary-40);
+  border-radius: 4px;
+  background-color: var(--style-color-background);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    /* The radio groups of the other log type */
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  & legend {
+    margin-bottom: var(--spacing-12);
+    padding: 0;
+    font-family: var(--font-family-label);
+    font-weight: var(--font-weight-label);
+  }
+
+  & .form-field-container {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  /* Quick clicks would select the label text, and in Firefox a press on selected text starts a drag, not a click */
+  & label {
+    justify-content: flex-start;
+    text-align: left;
+    user-select: none;
+  }
+}
+
+#viewer .search-filter-count {
+  margin-left: var(--spacing-8);
+  font-family: var(--font-family-mono);
+  font-weight: normal;
+}

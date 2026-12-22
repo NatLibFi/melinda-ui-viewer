@@ -9,7 +9,29 @@
 /* ---App background color---*/
 
 #viewer {
-  background-color: var(--color-primary-white);
+  background-color: var(--style-color-background);
+}
+
+/* ---------------------------------------------------------------------------- */
+/* ---Page shell: footer at the bottom---*/
+
+/* Both pages (viewer and login), outside #viewer. #bodywrapper (.viewport-full .flex-column) */
+/* is as tall as the window: #root takes the height the content does not, so on a tall      */
+/* window the Site footer is at the bottom and there is no white area under it              */
+#bodywrapper > #root {
+  flex: 1 0 auto;
+}
+
+/* Viewer page: #viewer takes that height too, so the record cards can fill it (recordCards.css) */
+#bodywrapper > #root:has(> #viewer) {
+  display: flex;
+  flex-direction: column;
+}
+
+#bodywrapper > #root > #viewer {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 
 /* ---------------------------------------------------------------------------- */
@@ -19,4 +41,13 @@
 #viewer span.correlation-id-font {
   font-family: var(--font-family-mono);
   cursor: text;
+}
+
+/* ---------------------------------------------------------------------------- */
+/* ---Buttons that look like icon links---*/
+
+/* Commons button icon links (<button class="link icon-link">) with 8 px between icon and */
+/* text instead of 16 px: Valitse listasta in the search band and Poista valinta          */
+#viewer .link-button {
+  --icon-link-gap: var(--spacing-8);
 }

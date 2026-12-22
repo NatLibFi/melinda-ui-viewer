@@ -1,0 +1,44 @@
+{{!-- Records of the log as commons Record cards (sharedPartials/recordCard, styles/recordCards.css).
+  Merge log view: #record1 (incoming), #record2 (Melinda) and #record3 (merged).
+  Match log view: #record1 and #record4 (the matching Melinda record, with the match select) and the compare bar.
+  searchLog.mjs shows and hides the columns (.col) and fills the cards with setRecordCard() of recordCard.js. --}}
+<div class="record-and-info-panels">
+
+  <!-- Match compare mode (scripts/recordCompare.mjs): counts and filters of the match log view -->
+  <div id="matchCompareBar" class="match-compare-bar" hidden>
+    <span><span class="match-compare-count match-compare-count-changed" data-count="changed"></span>eroavaa</span>
+    <span><span class="match-compare-count match-compare-count-incoming" data-count="incoming"></span>sisääntulevassa</span>
+    <span><span class="match-compare-count match-compare-count-melinda" data-count="melinda"></span>Melindassa</span>
+    <label><input type="checkbox" id="matchCompareOnlyDifferences">Näytä vain erot</label>
+    <label><input type="checkbox" id="matchCompareShowIdentifiers" checked>Näytä 001, 003, 005</label>
+    <label><input type="checkbox" id="matchCompareShowInternal" checked>Näytä sisäiset kentät (CAT, LOW, SID, 884)</label>
+  </div>
+
+  <div class="record-merge-panel record-cards">
+
+    <div class="col">
+      {{> sharedPartials/recordCard id="record1" title="Sisääntuleva tietue"
+          showLabel="Näytä tietueinfo" hideLabel="Piilota tietueinfo" emptyLabel="Ei tietuetta"}}
+    </div>
+
+    <div class="col">
+      {{> sharedPartials/recordCard id="record2" title="Melinda-tietue"
+          showLabel="Näytä tietueinfo" hideLabel="Piilota tietueinfo" emptyLabel="Ei tietuetta"}}
+    </div>
+
+    <div class="col">
+      {{> sharedPartials/recordCard id="record3" title="Yhdistetty tietue"
+          showLabel="Näytä tietueinfo" hideLabel="Piilota tietueinfo" emptyLabel="Ei tietuetta"}}
+    </div>
+
+    <!-- Match log view only -->
+    <div class="col" style="display: none">
+      {{#> sharedPartials/recordCard id="record4" title="Vastaava Melinda-tietue"
+          showLabel="Näytä tietueinfo" hideLabel="Piilota tietueinfo" emptyLabel="Ei tietuetta"}}
+        <select id="match" aria-label="Vastaava tietue" onchange="return loadMatch(event)"></select>
+      {{/sharedPartials/recordCard}}
+    </div>
+
+  </div>
+
+</div>

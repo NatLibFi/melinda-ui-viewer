@@ -6,11 +6,12 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import cors from 'cors';
 
-import {AlephStrategy} from '@natlibfi/passport-melinda-aleph';
+import {generatePassportMiddlewares} from '@natlibfi/passport-melinda-aleph';
 import {MelindaJwtStrategy, verify, cookieExtractor} from '@natlibfi/passport-melinda-jwt';
 
-import {createExpressLogger, createLogger} from '@natlibfi/melinda-backend-commons';
+import {createExpressLogger, createLogger} from '@natlibfi/melinda-commons';
 import {createStatusRouter, createMainViewRouter, createLogServiceRouter, createAuthRouter} from './routes/index.js';
+import {createCredentialsAuth} from './middlewares.js';
 
 
 //////////////////////////////////////////////////////////////////
@@ -21,9 +22,10 @@ export async function startApp(configOptions) {
   const logger = createLogger();
 
   const {httpPort, enableProxy, melindaApiOptions, sharedPartialsLocation, sharedPublicLocation, sharedViewsLocation} = configOptions;
+  const {fontAwesomeKit = '', fontAwesomeLocation = ''} = configOptions;
 
   // Auth login options
-  const {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey, jwtOptions} = configOptions;
+  const {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey, localUsers, jwtOptions} = configOptions;
 
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
@@ -56,12 +58,14 @@ export async function startApp(configOptions) {
 
 
     //---------------------------------------------------//
-    // Setup Alpeh authentication with passport
+    // Setup Aleph authentication with passport
+    // Aleph when all Aleph options are set, otherwise local users
+    // (development and test only, LOCAL_USERS)
     logger.debug('Setting up auth');
 
-    passport.use(new AlephStrategy({
-      xServiceURL, userLibrary,
-      ownAuthzURL, ownAuthzApiKey
+    const credentialsAuth = createCredentialsAuth(generatePassportMiddlewares({
+      alephOptions: {xServiceURL, userLibrary, ownAuthzURL, ownAuthzApiKey},
+      localUsers: localUsers || undefined
     }));
 
     passport.use(new MelindaJwtStrategy({
@@ -134,6 +138,20 @@ export async function startApp(configOptions) {
     app.use('/scripts', express.static(path.join(__dirname, 'scripts')));
     app.use('/styles', express.static(path.join(__dirname, 'styles')));
 
+    //---------------------------------------------------//
+    // Font Awesome for the default layout: the Pro kit when FONT_AWESOME_KIT is set,
+    // otherwise the local copy in FONT_AWESOME_LOCATION served at /fontawesome
+    app.locals.fontAwesomeKit = fontAwesomeKit;
+    app.locals.fontAwesomeLocal = !fontAwesomeKit && Boolean(fontAwesomeLocation);
+
+    if (app.locals.fontAwesomeLocal) {
+      app.use('/fontawesome', express.static(path.resolve(fontAwesomeLocation)));
+    }
+
+    if (!fontAwesomeKit && !fontAwesomeLocation) {
+      logger.warn('Neither FONT_AWESOME_KIT nor FONT_AWESOME_LOCATION is set: Font Awesome icons are not shown');
+    }
+
 
     //---------------------------------------------------//
     // Setup Express Routers for these defined routes
@@ -145,8 +163,8 @@ export async function startApp(configOptions) {
     app.use('/logout', passport.authenticate('jwt', {session: false}), (req, res) => {
       res.redirect('/auth/logout');
     });
-    app.use('/rest', createLogServiceRouter(melindaApiOptions));
-    app.use('/auth', createAuthRouter(passport, jwtOptions));
+    app.use('/rest', createLogServiceRouter(melindaApiOptions, passport));
+    app.use('/auth', createAuthRouter(passport, jwtOptions, credentialsAuth));
 
     //---------------------------------------------------//
     // Setup handling for all other routes
@@ -173,13 +191,11 @@ export async function startApp(configOptions) {
     //Middleware function to handle 404 pages
 
     function handlePageNotFound(req, res, next) {
-      const {user} = req.oidc;
-
       logger.warn(`Error: it seems that this page is not found!`);
       logger.verbose(`Request method: ${req.method} | Path: ${req.path} | Query parameters: ${JSON.stringify(req.query)}`);
 
       const renderedView = 'pageNotFound';
-      const localVariable = {title: 'Sivua ei löydy', username: user.name};
+      const localVariable = {title: 'Sivua ei löydy', username: req.user?.name ?? ''};
 
       res.status(404);
       res.render(renderedView, localVariable);

@@ -1,0 +1,15 @@
+<!-- [Toolbar dropdown (toolbarDropdown.hbs)]: commons toolbar dropdown with the Kiinnitä and Sulje buttons -->
+<div id="{{id}}" class="toolbar-dropdown" role="region" aria-label="{{header}}">
+  <div class="dropdown-content">
+    <div class="dropdown-header">
+      <h2 class="dropdown-header-text">{{header}}</h2>
+      <div class="dropdown-header-buttons">
+        <button type="button" class="minimal icon-on-right dropdown-pin"><i class="fa-regular fa-thumbtack" aria-hidden="true"></i></button>
+        <button type="button" class="minimal icon-on-right dropdown-dismiss">Sulje<i class="fa-regular fa-xmark" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="dropdown-action">
+      {{> @partial-block }}
+    </div>
+  </div>
+</div>

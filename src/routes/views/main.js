@@ -24,7 +24,7 @@ export function createMainViewRouter(passport) {
   }
 
   function renderLogin(req, res) {
-    const renderedView = 'loginpage';
+    const renderedView = 'login';
     const localVariable = {title: 'Kirjaudu | Viewer', isLogin: true, onload: 'initialize()'};
     return res.render(renderedView, localVariable);
   }

@@ -1,5 +1,6 @@
-import {createLogger} from '@natlibfi/melinda-backend-commons';
+import {createLogger} from '@natlibfi/melinda-commons';
 import {createMelindaApiLogClient} from '@natlibfi/melinda-rest-api-client';
+import {sortLogRecords} from './sortRecords.js';
 
 //****************************************************************************//
 //                                                                            //
@@ -20,7 +21,7 @@ export function createLogsOperator(melindaApiOptions) {
     const result = await restApiLogClient.getLog({logItemType: 'MATCH_LOG', ...params});
     const matchLogs = result.filter(log => log.logItemType === 'MATCH_LOG');
 
-    return {...matchLogs};
+    return {...sortLogRecords(matchLogs)};
   }
 
 
@@ -30,7 +31,7 @@ export function createLogsOperator(melindaApiOptions) {
     const result = await restApiLogClient.getLog({logItemType: 'MERGE_LOG', ...params});
     const mergeLogs = result.filter(log => log.logItemType === 'MERGE_LOG');
 
-    return {...mergeLogs};
+    return {...sortLogRecords(mergeLogs)};
   }
 
 
@@ -45,7 +46,7 @@ export function createLogsOperator(melindaApiOptions) {
   async function protectLog(correlationId, params) {
     logger.info('LOGS SERVICE: protectLog');
 
-    const result = await restApiLogClient.protectLog(correlationId, params);
+    const result = await restApiLogClient.protectLog({correlationId, ...params});
     return result;
   }
 
@@ -53,7 +54,7 @@ export function createLogsOperator(melindaApiOptions) {
   async function removeLog(correlationId, params) {
     logger.info('LOGS SERVICE: removeLog');
 
-    const result = await restApiLogClient.removeLog(correlationId, params);
+    const result = await restApiLogClient.removeLog({correlationId, ...params});
     return result;
   }
 

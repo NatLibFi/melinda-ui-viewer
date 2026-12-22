@@ -1,7 +1,8 @@
 <!-- [The base html for application (default.hbs)] -->
 
 <!DOCTYPE html>
-<html lang="fi">
+{{!-- Commons style (melinda-ui-commons styleTokens.css) --}}
+<html lang="fi" data-style="melinda">
 
 <head>
   <!-- Meta -->
@@ -13,7 +14,12 @@
   <title>{{title}}</title>
 
   <!-- External resources (stylesheets and libraries for browser) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  {{!-- Font Awesome Pro: the kit when FONT_AWESOME_KIT is set, otherwise the local copy (FONT_AWESOME_LOCATION) --}}
+  {{#if fontAwesomeKit}}
+  <script src="https://kit.fontawesome.com/{{fontAwesomeKit}}.js" crossorigin="anonymous"></script>
+  {{else if fontAwesomeLocal}}
+  <link rel="stylesheet" href="/fontawesome/css/all.css">
+  {{/if}}
   <script type="importmap">
     {
       "imports": {
@@ -26,8 +32,11 @@
   <link rel="shortcut icon" href="/shared/images/favicon.ico">
   <link rel="stylesheet" href="/shared/styles/main.css">
   <script type="module" src="/shared/scripts/main.js"></script>
+  <script type="module" src="/scripts/sharedComponents.mjs"></script>
 
   {{#if isLogin}}
+  <!-- Login page (views/login.hbs): the page scroll container and the header and footer side padding -->
+  <link rel="stylesheet" href="/styles/general.css">
   <script type="module" src="/scripts/login.mjs"></script>
   {{else}}
   <!-- Local resources (application specific) -->
@@ -35,7 +44,6 @@
   <script type="module" src="/scripts/viewer.mjs"></script>
   <script type="module" src="/scripts/callRest.mjs"></script>
   {{/if}}
-
 
 </head>
 

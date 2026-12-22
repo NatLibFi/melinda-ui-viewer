@@ -5,13 +5,17 @@
 
 /* Local imports */
 import {idbClearList, idbClearLogs, idbGetLogs, idbSetLogs} from '/scripts/indexedDB.mjs';
-import {setProtectButton} from '/scripts/logActions.mjs';
+import {setLogActions, setProtectButton} from '/scripts/logActions.mjs';
 import {getMatchLog, getMergeLog} from '/scripts/callRest.mjs';
-import {oneDayInMs} from '/scripts/searchModal.mjs';
+import {escapeHtml} from '/scripts/htmlUtils.mjs';
+import {clearMatchCompare, showMatchCompare} from '/scripts/recordCompare.mjs';
+import {clearMergeHighlight, showMergeHighlight} from '/scripts/mergeHighlight.mjs';
+import {setLastSearched} from '/scripts/searchModal.mjs';
+import {matchResultBase, setMatchFilterLogs} from '/scripts/matchFilter.mjs';
 
 /* Shared imports */
 import {createElementOption, disableElement, enableElement, highlightElement} from '/shared/scripts/elements.js';
-import {showRecord} from '/shared/scripts/marcRecordUi.js';
+import {setRecordCard, setRecordCardNote} from '/shared/scripts/recordCard.js';
 import {startProcess, stopProcess} from '/shared/scripts/progressbar.js';
 import {showSnackbar} from '/shared/scripts/snackbar.js';
 import {eventHandled} from '/shared/scripts/uiUtils.js';
@@ -61,30 +65,6 @@ window.selectNext = function (event) {
   setNewSelect(select.selectedIndex + 1);
 };
 
-window.showLogInfo = function (event) {
-  eventHandled(event);
-  const logInfoPanel = document.querySelector(`#viewer #recordsInfo`);
-  const hideLogInfoButton = document.getElementById('hideLogInfo');
-  const showLogInfoButton = document.getElementById('showLogInfo');
-
-  logInfoPanel.style.display = 'flex';
-  showLogInfoButton.style.display = 'none';
-  enableElement(hideLogInfoButton);
-  hideLogInfoButton.style.display = 'flex';
-};
-
-window.hideLogInfo = function (event) {
-  eventHandled(event);
-  const logInfoPanel = document.querySelector(`#viewer #recordsInfo`);
-  const hideLogInfoButton = document.getElementById('hideLogInfo');
-  const showLogInfoButton = document.getElementById('showLogInfo');
-
-  logInfoPanel.style.display = 'none';
-  enableElement(showLogInfoButton);
-  showLogInfoButton.style.display = 'flex';
-  hideLogInfoButton.style.display = 'none';
-};
-
 function setNewSelect(newIndex) {
   const select = document.querySelector(`#viewer #sequence`);
 
@@ -108,8 +88,8 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   const sequenceSelect = document.querySelector('#viewer #sequence');
   sequenceSelect.innerHTML = '';
   disableElement(sequenceSelect);
-  const downloadFileButton = document.getElementById('export');
-  disableElement(downloadFileButton);
+  setMatchFilterLogs();
+  setLogActions();
   const idInputField = document.querySelector(`#viewer #id`);
   console.log('Fetching...');
 
@@ -123,8 +103,6 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   updateInfoTextWithSearchedId();
 
   if (logType === 'MERGE_LOG') {
-    enableElement(downloadFileButton);
-
     getMergeLog(id)
       .then(logs => setDataToIndexedDB(logs, sequence, id))
       .catch(error => {
@@ -135,8 +113,6 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
   }
 
   if (logType === 'MATCH_LOG') {
-    enableElement(downloadFileButton);
-
     getMatchLog(id)
       .then(logs => setDataToIndexedDB(logs, sequence, id))
       .catch(error => {
@@ -146,26 +122,24 @@ window.doFetch = function (event = undefined, id = '', sequence = 0, logType = '
       });
   }
 
+  // the log list dialog marks this log with the "Edellinen haku" tag
   function updateInfoTextWithSearchedId() {
-    const infoTextDiv = document.getElementById(`lastSearchedInfoText`);
-    infoTextDiv.innerHTML = `Edellinen haku: <span class="correlation-id-font">${id}</span`;
-    infoTextDiv.title = '';
+    setLastSearched(id, logType);
   }
 
   function showLogError() {
     const clearButton = document.querySelector(`#viewer #clearLogs`);
     const protectButton = document.querySelector(`#viewer #protect`);
-    const removeButton = document.querySelector(`#viewer #delete`);
 
     const button = createClearViewButton();
 
     console.log('An error occurred while fetching the log: probably the correlation id was malformatted.');
 
-    showSnackbar({style: 'error', text: `Ei tuloksia ID:lle '${id}'. ID '${id}'ei ole kelvollinen ID.`, linkButton: button});
+    showSnackbar({style: 'error', text: `Ei tuloksia ID:lle '${escapeHtml(id)}'. ID '${escapeHtml(id)}' ei ole kelvollinen ID.`, linkButton: button});
     highlightElement(idInputField);
     enableElement(clearButton);
     disableElement(protectButton);
-    disableElement(removeButton);
+    setLogActions();
 
     function createClearViewButton() {
       const button = document.createElement('button');
@@ -194,22 +168,22 @@ window.loadLog = (event) => {
   const nextButton = document.querySelector(`#viewer #nextSequence`);
   const clearButton = document.querySelector(`#viewer #clearLogs`);
   const protectButton = document.querySelector(`#viewer #protect`);
-  const removeButton = document.querySelector(`#viewer #delete`);
 
   const col2 = document.querySelector('#viewer #record2').parentElement;
   const col3 = document.querySelector('#viewer #record3').parentElement;
   const col4 = document.querySelector('#viewer #record4').parentElement;
 
-  const matchSelectWrap = document.querySelector('.col .header .select');
-  matchSelectWrap.style.visibility = 'hidden';
+  const matchSelectWrap = document.querySelector('#viewer #record4 .record-card-actions');
+  matchSelectWrap.style.display = 'none';
 
-  const matchSelect = document.querySelector('.col .header #match');
+  const matchSelect = document.querySelector('#viewer #record4 #match');
   matchSelect.innerHTML = '';
 
   if (logType === 'EMPTY_LOG') {
     console.log('Clearing record view');
+    clearMatchCompare();
+    clearMergeHighlight();
 
-    const downloadButton = document.getElementById('export');
     const infoCol1 = document.querySelector(`#viewer #recordsInfo #panelContent #infoCol1`);
     const infoCol2 = document.querySelector(`#viewer #recordsInfo #panelContent #infoCol2`);
 
@@ -229,18 +203,18 @@ window.loadLog = (event) => {
     disableElement(nextButton);
     disableElement(clearButton);
     disableElement(protectButton);
-    disableElement(removeButton);
-    disableElement(downloadButton);
+    setLogActions();
 
     setRecordTopInfo('record1', `Sisääntuleva tietue`);
-    showRecord({}, 'record1', {}, 'viewer');
+    showCardRecord('record1', {});
     setRecordTopInfo('record2', `Melinda-tietue`);
-    showRecord({}, 'record2', {}, 'viewer');
+    showCardRecord('record2', {});
     setRecordTopInfo('record3', 'Yhdistetty tietue');
-    showRecord({}, 'record3', {}, 'viewer');
+    showCardRecord('record3', {});
 
     infoCol1.innerHTML = '';
     infoCol2.innerHTML = '';
+    setMatchFilterLogs();
 
     return;
   }
@@ -259,17 +233,19 @@ window.loadLog = (event) => {
       }
 
       addLogInfo(data);
+      clearMatchCompare();
 
       col2.style.display = 'block';
       col3.style.display = 'block';
       col4.style.display = 'none';
 
       setRecordTopInfo('record1', `Sisääntuleva tietue${data.preference.recordName === 'incomingRecord' ? ' (Suositaan)' : ''}`, false);
-      showRecord(data.incomingRecord, 'record1', {}, 'viewer');
+      showCardRecord('record1', data.incomingRecord);
       setRecordTopInfo('record2', `Melinda-tietue${data.preference.recordName === 'databaseRecord' ? ' (Suositaan)' : ''}`, false);
-      showRecord(data.databaseRecord, 'record2', {}, 'viewer');
+      showCardRecord('record2', data.databaseRecord);
       setRecordTopInfo('record3', 'Yhdistetty tietue');
-      showRecord(data.mergedRecord, 'record3', {}, 'viewer');
+      showCardRecord('record3', data.mergedRecord);
+      showMergeHighlight(data);
     });
 
     return;
@@ -312,18 +288,18 @@ window.loadLog = (event) => {
   }
 
   function checkLogProtection(log) {
-    disableElement(removeButton);
-
     log.protected === true
-      ? (setProtectButton('protected'), toggleRemoveButtonByLogAge(log.creationTime), showSnackbar({style: 'info', text: 'Tämä sekvenssi on turvattu.'}))
+      ? (setProtectButton('protected'), showSnackbar({style: 'info', text: 'Tämä sekvenssi on turvattu.'}))
       : setProtectButton('not protected');
 
     enableElement(protectButton);
 
-    function toggleRemoveButtonByLogAge(logCreationTime) {
-      const isOverWeekOld = Date.parse(logCreationTime) < Date.now() - 7 * oneDayInMs;
-      isOverWeekOld ? enableElement(removeButton) : disableElement(removeButton);
+    // A log opened from a file (reader mode) can not be protected or removed: the icons only show the state
+    if (document.getElementById('readMode').hidden === false) {
+      disableElement(protectButton);
     }
+
+    setLogActions(log);
   }
 
   function updateSequenceView() {
@@ -375,29 +351,41 @@ window.loadLog = (event) => {
     const logInfo2 = [
       createInfo('Luetteloija', data.cataloger),
       createInfo('Nimeke', data.title),
-      createInfo('Tunnisteet', createUlHtml(data.standardIdentifiers)),
-      createInfo('Lähde-ID:t', createUlHtml(data.sourceIds)),
-      createInfo('Vastaavuusraportit', createUlHtml(data.matcherReports, formatMatchReport))
+      createInfoHtml('Tunnisteet', createTextList(data.standardIdentifiers)),
+      createInfoHtml('Lähde-ID:t', createTextList(data.sourceIds)),
+      createInfoHtml('Vastaavuusraportit', createTextList(data.matcherReports, formatMatchReport))
     ];
 
-    infoCol1.innerHTML = createUlHtml(logInfo1);
-    infoCol2.innerHTML = createUlHtml(logInfo2);
+    infoCol1.innerHTML = createHtmlList(logInfo1);
+    infoCol2.innerHTML = createHtmlList(logInfo2);
   }
 };
 
+// Info rows and lists for the log info panels.
+// createInfo and createTextList escape their (log data) values;
+// createInfoHtml and createHtmlList take HTML built by the functions here.
+
 function createInfo(infoName, infoData) {
-  return `<b>${infoName}:</b> ${infoData ? infoData : '<i>Tieto puuttuu lokista</i>'}`;
+  return createInfoHtml(infoName, infoData ? escapeHtml(infoData) : '');
 }
 
-function createUlHtml(liHtmlArray, itemFormatter = undefined) {
-  if (liHtmlArray === undefined) {
+function createInfoHtml(infoName, infoHtml) {
+  return `<b>${infoName}:</b> ${infoHtml ? infoHtml : '<i>Tieto puuttuu lokista</i>'}`;
+}
+
+function createTextList(values, itemFormatter = undefined) {
+  if (values === undefined) {
     return '';
   }
 
+  return createHtmlList(values.map(value => escapeHtml(itemFormatter ? itemFormatter(value) : value)));
+}
+
+function createHtmlList(liHtmlArray) {
   let listContent = '';
 
-  liHtmlArray.forEach(arrayItem => {
-    listContent += createLiHtml(itemFormatter ? itemFormatter(arrayItem) : arrayItem);
+  liHtmlArray.forEach(liHtml => {
+    listContent += createLiHtml(liHtml);
   });
 
   return `<ul>${listContent}</ul>`;
@@ -410,20 +398,23 @@ function createLiHtml(listItem) {
 window.loadMatch = (event) => {
   eventHandled(event);
   const sequenceSelect = document.querySelector(`#viewer #sequence`).value;
-  const matchSelectWrap = document.querySelector(`.col .header .select`);
+  const matchSelectWrap = document.querySelector('#viewer #record4 .record-card-actions');
 
   idbGetLogs(sequenceSelect).then(data => {
-    matchSelectWrap.style.visibility = data.matchResult.length > 1 ? 'visible' : 'hidden';
+    matchSelectWrap.style.display = data.matchResult.length > 1 ? '' : 'none';
     setRecordTopInfo('record1', 'Sisääntuleva tietue', false);
-    showRecord(data.incomingRecord, 'record1', {}, 'viewer');
+    clearMergeHighlight();
     if (data.matchResult.length === 0) {
+      clearMatchCompare();
+      showCardRecord('record1', data.incomingRecord);
       setRecordTopInfo('record4', 'Vastaava Melinda-tietue', '<ul><li>Ei löytynyt</li></ul>');
-      showRecord({}, 'record4', {}, 'viewer');
+      showCardRecord('record4', {});
       return;
     }
     const {record, note} = getMergeCandidateInfo(data.matchResult[event.target.value]);
     setRecordTopInfo('record4', 'Vastaava Melinda-tietue', note);
-    showRecord(record, 'record4', {}, 'viewer');
+    // Match compare mode: the records side by side, fields aligned and differences marked
+    showMatchCompare(data.incomingRecord, record);
   });
 };
 
@@ -432,17 +423,18 @@ function getMergeCandidateInfo(data) {
   const id = data?.candidate?.id;
   const probability = data?.probability;
   const action = data?.action !== false ? data.action : 'Ei yhdistetä';
-  const preferenceRecord = data?.preference?.value;
   const preference = data?.preference !== false ? data.preference.name : data?.message;
   const matcherReports = data?.matcherReports;
 
-  const note = createUlHtml([
+  const note = createHtmlList([
     createInfo('Melinda-ID', id),
     createInfo('Käypäisyys', `${probability * 100}%`),
     createInfo('Yhdistämistapa', action),
-    createInfo('Yhdistäessä pohjana', preferenceRecord === undefined ? 'Ei yhdistetä' : preferenceRecord === 'A' ? 'Sisääntuleva' : 'Melinda-tietue'),
+    createInfo('Yhdistäessä pohjana', {incoming: 'Sisääntuleva', melinda: 'Melinda-tietue', noMerge: 'Ei yhdistetä'}[matchResultBase(data)]),
     createInfo('Peruste', preference),
-    createInfo('Vastaavuusraportit', matcherReports.length > 0 ? createUlHtml(matcherReports, formatMatchReport) : 'Ei raportteja')
+    matcherReports.length > 0
+      ? createInfoHtml('Vastaavuusraportit', createTextList(matcherReports, formatMatchReport))
+      : createInfo('Vastaavuusraportit', 'Ei raportteja')
   ]);
 
   return {
@@ -476,36 +468,22 @@ function formatMatchReport(matchReportObject) {
   return matchReport;
 }
 
-function setRecordTopInfo(record, title, additional = false) {
-  document.querySelector(`#viewer #${record} .title`).innerHTML = `${title}`;
+// Title and record info (note) of a record card. false removes the note. A note (HTML built here) keeps the
+// open or closed state the user chose for the card's previous note, so browsing the sequences does not reopen it;
+// the first note of a card is shown open.
+function setRecordTopInfo(record, title, note = false) {
+  const card = document.querySelector(`#viewer #${record}`);
+  const noteElement = card?.querySelector('.record-card-note');
+  const open = noteElement?.hasChildNodes() ? !noteElement.hidden : true;
 
-  if (additional === false) {
-    document.querySelector(`#viewer #${record} .note`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #hideNote`).style.display = 'none';
-  }
-
-  if (additional !== false) {
-    document.querySelector(`#viewer #${record} .note`).style.display = 'flex';
-    document.querySelector(`#viewer #${record} .note`).innerHTML = `${additional}`;
-    document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-    document.querySelector(`#viewer #${record} #hideNote`).style.display = 'flex';
-  }
+  setRecordCard(card, {title});
+  setRecordCardNote(card, note, {open});
 }
 
-window.showNote = (event, record) => {
-  eventHandled(event);
-  document.querySelector(`#viewer #${record} #showNote`).style.display = 'none';
-  document.querySelector(`#viewer #${record} #hideNote`).style.display = 'flex';
-  document.querySelector(`#viewer #${record} .note`).style.display = 'flex';
-};
-
-window.hideNote = (event, record) => {
-  eventHandled(event);
-  document.querySelector(`#viewer #${record} #showNote`).style.display = 'flex';
-  document.querySelector(`#viewer #${record} #hideNote`).style.display = 'none';
-  document.querySelector(`#viewer #${record} .note`).style.display = 'none';
-};
+// A missing record shows the "Ei tietuetta" text of the card
+function showCardRecord(record, marcRecord) {
+  setRecordCard(document.querySelector(`#viewer #${record}`), {record: marcRecord ?? {}});
+}
 
 export function setDataToIndexedDB(logs, sequence, id) {
   const select = document.querySelector(`#viewer #sequence`);
@@ -517,8 +495,9 @@ export function setDataToIndexedDB(logs, sequence, id) {
     select.add(createElementOption('0', 0));
     idbSetLogs('0', {incomingRecord: {}, databaseRecord: {}, mergedRecord: {}});
     select.value = 0;
+    setMatchFilterLogs();
     disableElement(protectButton);
-    showSnackbar({style: 'alert', text: `Ei hakutuloksia ID:lle ${id}`});
+    showSnackbar({style: 'alert', text: `Ei hakutuloksia ID:lle ${escapeHtml(id)}`});
     console.log('This correlation id was not found in API/database');
     stopProcess();
     return select.dispatchEvent(new Event('change'));
@@ -540,12 +519,13 @@ export function setDataToIndexedDB(logs, sequence, id) {
   const sequenceInputField = document.getElementById('sequenceInput');
 
   if (sequenceInputField.value !== '' && !refactoredKeys.includes(sequenceInputField.value)) {
-    showSnackbar({style: 'alert', text: `Ei hakutuloksia sekvenssille '${sequenceInputField.value}', näytetään sekvenssi ${select.value}`});
+    showSnackbar({style: 'alert', text: `Ei hakutuloksia sekvenssille '${escapeHtml(sequenceInputField.value)}', näytetään sekvenssi ${escapeHtml(select.value)}`});
     console.log('The correlation id exists, but the sequence that was inputted for search does not exist.');
     highlightElement(select);
   }
 
   sequenceInputField.value = '';
+  setMatchFilterLogs(refactorLogs);
 
   select.dispatchEvent(new Event('change'));
 
